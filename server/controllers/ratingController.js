@@ -20,8 +20,8 @@ export const createRating = async (req, res) => {
       })
     }
 
-    const parsedRating = parseInt(rating, 10)
-    if (isNaN(parsedRating) || !Number.isInteger(Number(rating)) || parsedRating < 1 || parsedRating > 5) {
+    const parsedRating = Number(rating)
+    if (!['number', 'string'].includes(typeof rating) || !Number.isInteger(parsedRating) || parsedRating < 1 || parsedRating > 5) {
       return res.status(400).json({
         success: false,
         message: 'Rating must be an integer value between 1 and 5.',
@@ -36,29 +36,24 @@ export const createRating = async (req, res) => {
       })
     }
 
-    const [existing] = await pool.query(
-      'SELECT id FROM ratings WHERE user_id = ? AND store_id = ?',
-      [userId, parsedStoreId]
-    )
-
-    let ratingId
     let isUpdated = false
-
-    if (existing.length > 0) {
-      ratingId = existing[0].id
-      await pool.query('UPDATE ratings SET rating = ? WHERE id = ?', [parsedRating, ratingId])
-      isUpdated = true
-    } else {
-      const [result] = await pool.query(
+    try {
+      await pool.query(
         'INSERT INTO ratings (user_id, store_id, rating) VALUES (?, ?, ?)',
         [userId, parsedStoreId, parsedRating]
       )
-      ratingId = result.insertId
+    } catch (error) {
+      if (error.code !== 'ER_DUP_ENTRY') throw error
+      await pool.query(
+        'UPDATE ratings SET rating = ? WHERE user_id = ? AND store_id = ?',
+        [parsedRating, userId, parsedStoreId]
+      )
+      isUpdated = true
     }
 
     const [savedRating] = await pool.query(
-      'SELECT id, user_id, store_id, rating, created_at, updated_at FROM ratings WHERE id = ?',
-      [ratingId]
+      'SELECT id, user_id, store_id, rating, created_at, updated_at FROM ratings WHERE user_id = ? AND store_id = ?',
+      [userId, parsedStoreId]
     )
 
     res.status(isUpdated ? 200 : 201).json({
@@ -157,8 +152,8 @@ export const updateRating = async (req, res) => {
     }
 
     const { rating } = req.body
-    const parsedRating = parseInt(rating, 10)
-    if (isNaN(parsedRating) || !Number.isInteger(Number(rating)) || parsedRating < 1 || parsedRating > 5) {
+    const parsedRating = Number(rating)
+    if (!['number', 'string'].includes(typeof rating) || !Number.isInteger(parsedRating) || parsedRating < 1 || parsedRating > 5) {
       return res.status(400).json({
         success: false,
         message: 'Rating must be an integer value between 1 and 5.',

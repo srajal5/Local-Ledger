@@ -19,7 +19,7 @@ const validatePassword = (password) => {
 const validateEmail = (email) => {
   if (typeof email !== 'string') return false
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return emailRegex.test(email)
+  return email.length <= 255 && emailRegex.test(email)
 }
 
 /**
@@ -222,10 +222,10 @@ export const createUser = async (req, res) => {
     }
 
     const formattedAddress = typeof address === 'string' ? address.trim() : null
-    if (formattedAddress && formattedAddress.length > 400) {
+    if (!formattedAddress || formattedAddress.length > 400) {
       return res.status(400).json({
         success: false,
-        message: 'Address cannot exceed 400 characters.',
+        message: 'Enter an address between 1 and 400 characters.',
       })
     }
 
@@ -243,16 +243,39 @@ export const createUser = async (req, res) => {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10)
 
-    const [result] = await pool.query(
-      'INSERT INTO users (name, email, password, address, role) VALUES (?, ?, ?, ?, ?)',
-      [trimmedName, cleanEmail, hashedPassword, formattedAddress, formattedRole]
-    )
+    const connection = await pool.getConnection()
+    let userId
+    try {
+      await connection.beginTransaction()
+      const [result] = await connection.query(
+        'INSERT INTO users (name, email, password, address, role) VALUES (?, ?, ?, ?, ?)',
+        [trimmedName, cleanEmail, hashedPassword, formattedAddress, formattedRole]
+      )
+      userId = result.insertId
+      if (formattedRole === 'STORE_OWNER' && req.body.store_id) {
+        const [assignment] = await connection.query(
+          'UPDATE stores SET owner_id = ? WHERE id = ? AND owner_id IS NULL',
+          [userId, req.body.store_id]
+        )
+        if (!assignment.affectedRows) {
+          await connection.rollback()
+          return res.status(409).json({ success: false, message: 'Select an available store.' })
+        }
+      }
+      await connection.commit()
+    } catch (error) {
+      await connection.rollback()
+      if (error.code === 'ER_DUP_ENTRY') return res.status(409).json({success: false, message: 'Email already registered.'})
+      throw error
+    } finally {
+      connection.release()
+    }
 
     res.status(201).json({
       success: true,
       message: 'User created successfully',
       user: {
-        id: result.insertId,
+        id: userId,
         name: trimmedName,
         email: cleanEmail,
         address: formattedAddress,
@@ -342,10 +365,10 @@ export const updateUser = async (req, res) => {
     // Address update
     if (address !== undefined) {
       const formattedAddress = typeof address === 'string' ? address.trim() : null
-      if (formattedAddress && formattedAddress.length > 400) {
+      if (!formattedAddress || formattedAddress.length > 400) {
         return res.status(400).json({
           success: false,
-          message: 'Address cannot exceed 400 characters.',
+          message: 'Enter an address between 1 and 400 characters.',
         })
       }
       updateFields.push('address = ?')

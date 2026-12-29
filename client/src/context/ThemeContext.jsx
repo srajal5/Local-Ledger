@@ -1,44 +1,30 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 
 const ThemeContext = createContext()
-
+const preference = '(prefers-color-scheme: dark)'
 export const useTheme = () => useContext(ThemeContext)
 
-export const ThemeProvider = ({ children }) => {
-  const [theme, setTheme] = useState(() => {
-    // 1. Check localStorage
+export function ThemeProvider({ children }) {
+  const [mode, setMode] = useState(() => {
     const saved = localStorage.getItem('theme')
-    if (saved) return saved
-
-    // 2. Check system preference
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark'
-    }
-
-    // Default to light
-    return 'light'
+    return ['light', 'dark', 'system'].includes(saved) ? saved : 'system'
   })
+  const [systemDark, setSystemDark] = useState(() => window.matchMedia(preference).matches)
+  const theme = mode === 'system' ? (systemDark ? 'dark' : 'light') : mode
 
   useEffect(() => {
-    // Update HTML root class
-    const root = document.documentElement
-    if (theme === 'dark') {
-      root.classList.add('dark')
-    } else {
-      root.classList.remove('dark')
-    }
+    const media = window.matchMedia(preference)
+    const update = () => setSystemDark(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
 
-    // Persist to localStorage
-    localStorage.setItem('theme', theme)
-  }, [theme])
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    localStorage.setItem('theme', mode)
+  }, [theme, mode])
 
-  const toggleTheme = () => {
-    setTheme(prev => prev === 'dark' ? 'light' : 'dark')
-  }
-
-  return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  )
+  return <ThemeContext.Provider value={{ theme, mode, setMode, toggleTheme: () => setMode(theme === 'dark' ? 'light' : 'dark') }}>
+    {children}
+  </ThemeContext.Provider>
 }

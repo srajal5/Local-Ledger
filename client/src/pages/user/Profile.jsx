@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { changePassword } from '../../services/authService'
+import PortalBanner from '../../components/PortalBanner'
 import Input from '../../components/common/Input'
 import Button from '../../components/common/Button'
 import Alert from '../../components/common/Alert'
@@ -67,57 +68,25 @@ export const Profile = () => {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      {/* Page Header */}
-      <div className="pb-4 border-b border-slate-200 dark:border-slate-800">
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-          Account Settings
-        </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Manage your personal profile details and account security credentials
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: Profile Information Card */}
-        <div className="lg:col-span-1 space-y-4">
-          <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-center">
-            <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xl flex items-center justify-center mx-auto mb-3 border border-slate-200 dark:border-slate-700">
-              {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
-            </div>
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white truncate">{user?.name}</h3>
-            <p className="text-xs text-slate-500 truncate mt-0.5">{user?.email}</p>
-
-            <div className="mt-3">
-              <span className="inline-block px-2.5 py-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-semibold rounded tracking-wider uppercase">
-                {user?.role === 'STORE_OWNER' ? 'STORE OWNER' : user?.role}
-              </span>
+      <PortalBanner title="Account Settings" eyebrow="My account" description="View your account details and update your password." />
+      <div className="profile-grid">
+        <section className="profile-sheet">
+          <div className="profile-identity">
+            <span className="profile-initial" aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>
+            <div>
+              <h2>{user.name}</h2>
+              <p>{{ ADMIN: 'Administrator', STORE_OWNER: 'Store owner', USER: 'Customer' }[user.role]}</p>
             </div>
           </div>
+          <dl>
+            <dt>Email</dt><dd>{user.email}</dd>
+            <dt>Address</dt><dd>{user.address || 'Address unavailable'}</dd>
+          </dl>
+        </section>
 
-          <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl space-y-3">
-            <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Profile Information</h4>
-            <div className="space-y-2.5 text-xs">
-              <div>
-                <span className="text-slate-400 block text-[11px]">Full Name</span>
-                <span className="font-medium text-slate-800 dark:text-slate-200">{user?.name}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 block text-[11px]">Email Address</span>
-                <span className="font-medium text-slate-800 dark:text-slate-200">{user?.email}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 block text-[11px]">Address</span>
-                <span className="font-medium text-slate-800 dark:text-slate-200 leading-relaxed">{user?.address || 'Not provided'}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Account Security & Password Update */}
-        <div className="lg:col-span-2">
-          <div className="p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0.5">Account Security</h3>
-            <p className="text-xs text-slate-500 mb-5">Change your account password to keep your account secure</p>
+        <section className="profile-sheet profile-password">
+            <h2>Change password</h2>
+            <p className="profile-hint">Enter your current password to confirm the change.</p>
 
             {apiError && <Alert type="error" message={apiError} onClose={() => setApiError('')} />}
             {successMsg && <Alert type="success" message={successMsg} />}
@@ -185,8 +154,7 @@ export const Profile = () => {
                 </Button>
               </div>
             </form>
-          </div>
-        </div>
+        </section>
       </div>
     </div>
   )

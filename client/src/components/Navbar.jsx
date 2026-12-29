@@ -12,11 +12,11 @@ export const Navbar = ({ navigation, activeTab, onTabChange, roleConfig }) => {
       <div className="px-4 h-14 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-md bg-indigo-600 flex items-center justify-center text-white font-bold text-xs shrink-0">
-            S
+            ✦
           </div>
           <div>
             <span className="font-bold text-slate-900 dark:text-slate-100 text-sm tracking-tight block leading-none">
-              Store Rating
+              Local Ledger
             </span>
             <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block mt-0.5 leading-none">
               {roleConfig.subtitle}
@@ -64,6 +64,7 @@ export const Navbar = ({ navigation, activeTab, onTabChange, roleConfig }) => {
             return (
               <button
                 key={item.id}
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => {
                   onTabChange(item.id)
                   setMenuOpen(false)

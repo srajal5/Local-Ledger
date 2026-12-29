@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { getOwnerDashboard, getOwnerRatings } from '../../services/ownerService'
+import StorePhoto from '../../components/StorePhoto'
+import PortalBanner from '../../components/PortalBanner'
 import Alert from '../../components/common/Alert'
 import Loading from '../../components/Loading'
 import StarRating from '../../components/StarRating'
 
 export const OwnerDashboard = () => {
+  const [storeId, setStoreId] = useState('')
   const [dashboardData, setDashboardData] = useState(null)
   const [ratings, setRatings] = useState([])
   const [loading, setLoading] = useState(true)
@@ -24,8 +27,9 @@ export const OwnerDashboard = () => {
     setError('')
     try {
       const [dashRes, ratingsRes] = await Promise.all([
-        getOwnerDashboard(),
+        getOwnerDashboard(storeId),
         getOwnerRatings({
+          storeId,
           search,
           rating: ratingFilter,
           sortBy,
@@ -46,7 +50,7 @@ export const OwnerDashboard = () => {
 
   useEffect(() => {
     fetchDashboardData()
-  }, [search, ratingFilter, sortBy, sortOrder, page])
+  }, [storeId, search, ratingFilter, sortBy, sortOrder, page])
 
   const handleSort = (field) => {
     if (sortBy === field) {
@@ -70,26 +74,26 @@ export const OwnerDashboard = () => {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      {/* Title Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Store Owner Dashboard</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {store?.name ? `Overview and customer feedback for ${store.name}` : 'Overview and customer feedback for your store'}
-          </p>
-        </div>
+      <PortalBanner title="Store Owner Dashboard" eyebrow="Store owner" description={store?.name || "See customer feedback for your assigned stores."} photo={store?.directory_key ? <StorePhoto store={store} className="portal-banner-image" eager /> : null}>
         <button
           onClick={fetchDashboardData}
-          className="px-3 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto"
+          className="portal-action"
         >
           <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
           Refresh
         </button>
-      </div>
+      </PortalBanner>
 
       {error && <Alert type="error" message={error} onClose={() => setError('')} />}
+
+      {dashboardData?.stores?.length > 1 && <label className="flex items-center gap-2">
+        Store
+        <select className="border rounded p-2" value={store?.id || ''} onChange={event => { setStoreId(event.target.value); setPage(1) }}>
+          {dashboardData.stores.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+      </label>}
 
       {/* Store Banner & Metrics Grid */}
       {store ? (
@@ -264,16 +268,18 @@ export const OwnerDashboard = () => {
               <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
                 <thead className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   <tr>
-                    <th onClick={() => handleSort('user_name')} className="py-3 px-4 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors">
-                      Customer {sortBy === 'user_name' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}
-                    </th>
-                    <th className="py-3 px-4">Email</th>
-                    <th onClick={() => handleSort('rating')} className="py-3 px-4 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors">
-                      Rating {sortBy === 'rating' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}
-                    </th>
-                    <th onClick={() => handleSort('created_at')} className="py-3 px-4 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors">
-                      Date {sortBy === 'created_at' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}
-                    </th>
+                    <th aria-sort={sortBy === 'user_name' ? (sortOrder === 'ASC' ? 'ascending' : 'descending') : undefined} className="py-3 px-4">
+                    <button className="cursor-pointer" onClick={() => handleSort('user_name')}>Customer {sortBy === 'user_name' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}</button>
+                  </th>
+                    <th aria-sort={sortBy === 'user_email' ? (sortOrder === 'ASC' ? 'ascending' : 'descending') : undefined} className="py-3 px-4">
+                    <button className="cursor-pointer" onClick={() => handleSort('user_email')}>Email</button>
+                  </th>
+                    <th aria-sort={sortBy === 'rating' ? (sortOrder === 'ASC' ? 'ascending' : 'descending') : undefined} className="py-3 px-4">
+                    <button className="cursor-pointer" onClick={() => handleSort('rating')}>Rating {sortBy === 'rating' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}</button>
+                  </th>
+                    <th aria-sort={sortBy === 'created_at' ? (sortOrder === 'ASC' ? 'ascending' : 'descending') : undefined} className="py-3 px-4">
+                    <button className="cursor-pointer" onClick={() => handleSort('created_at')}>Date {sortBy === 'created_at' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}</button>
+                  </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

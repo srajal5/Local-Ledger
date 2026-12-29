@@ -8,7 +8,9 @@
     "build": "npm run build --prefix client",
     "client:dev": "npm run dev --prefix client",
     "server:dev": "node --watch server/server.js",
-    "start": "node server/server.js"
+    "start": "node server/server.js",
+    "db:init": "node server/init_db.js",
+    "db:seed": "node server/seed.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

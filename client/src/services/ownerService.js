@@ -13,8 +13,8 @@ const getHeaders = () => {
 /**
  * Get dashboard overview data for authenticated STORE_OWNER
  */
-export const getOwnerDashboard = async () => {
-  const response = await fetch(`${API_BASE}/owner/dashboard`, {
+export const getOwnerDashboard = async (storeId) => {
+  const response = await fetch(`${API_BASE}/owner/dashboard${storeId ? "?store_id=" + encodeURIComponent(storeId) : ""}`, {
     method: 'GET',
     headers: getHeaders(),
   })
@@ -32,6 +32,7 @@ export const getOwnerDashboard = async () => {
  */
 export const getOwnerRatings = async (params = {}) => {
   const query = new URLSearchParams()
+  if (params.storeId) query.append('store_id', params.storeId)
   if (params.search) query.append('search', params.search)
   if (params.rating) query.append('rating', params.rating)
   if (params.sortBy) query.append('sortBy', params.sortBy)

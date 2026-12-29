@@ -167,7 +167,7 @@ export const Register = ({ onSwitchToLogin, onSuccess }) => {
           type="text"
           value={formData.address}
           onChange={handleChange}
-          placeholder="e.g. 123 Main Street, Suite 100, New York, NY"
+          placeholder="e.g. Baner Road, Pune 411045"
           required
           autoComplete="street-address"
           maxLength={400}

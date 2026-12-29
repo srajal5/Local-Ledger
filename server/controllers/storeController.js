@@ -39,7 +39,7 @@ export const getStores = async (req, res) => {
     }
 
     const lowerSortBy = typeof sortBy === 'string' ? sortBy.toLowerCase() : ''
-    const safeSortBy = allowedSortMap[lowerSortBy] || allowedSortMap[sortBy] || 's.created_at'
+    const safeSortBy = Object.hasOwn(allowedSortMap, lowerSortBy) ? allowedSortMap[lowerSortBy] : 's.created_at'
     const safeSortOrder = (typeof sortOrder === 'string' && sortOrder.toUpperCase() === 'ASC') ? 'ASC' : 'DESC'
 
     let whereClauses = []
@@ -85,11 +85,10 @@ export const getStores = async (req, res) => {
     const total = countRows[0].total
     const totalPages = Math.ceil(total / limitNum) || 1
 
-    const userId = req.user ? parseInt(req.user.id, 10) : null
-
     const dataQuery = `
       SELECT 
         s.id,
+        s.directory_key,
         s.name,
         s.email,
         s.address,
@@ -101,17 +100,17 @@ export const getStores = async (req, res) => {
         COALESCE(ROUND(AVG(r.rating), 2), 0) AS average_rating,
         COALESCE(ROUND(AVG(r.rating), 2), 0) AS overall_rating,
         COUNT(r.id) AS total_ratings,
-        ${userId ? '(SELECT rating FROM ratings WHERE store_id = s.id AND user_id = ' + userId + ' LIMIT 1)' : 'NULL'} AS user_rating
+        (SELECT rating FROM ratings WHERE store_id = s.id AND user_id = ?) AS user_rating
       FROM stores s
       LEFT JOIN users u ON s.owner_id = u.id
       LEFT JOIN ratings r ON s.id = r.store_id
       ${whereSQL}
       GROUP BY s.id, u.id
-      ORDER BY ${safeSortBy} ${safeSortOrder}
+      ORDER BY ${safeSortBy} ${safeSortOrder}, s.id
       LIMIT ? OFFSET ?
     `
 
-    const dataQueryParams = [...queryParams, limitNum, offset]
+    const dataQueryParams = [req.user.id, ...queryParams, limitNum, offset]
     const [stores] = await pool.query(dataQuery, dataQueryParams)
 
     res.json({
@@ -146,6 +145,7 @@ export const getStoreById = async (req, res) => {
     const query = `
       SELECT 
         s.id,
+        s.directory_key,
         s.name,
         s.email,
         s.address,
@@ -156,7 +156,8 @@ export const getStoreById = async (req, res) => {
         u.email AS owner_email,
         COALESCE(ROUND(AVG(r.rating), 2), 0) AS average_rating,
         COALESCE(ROUND(AVG(r.rating), 2), 0) AS overall_rating,
-        COUNT(r.id) AS total_ratings
+        COUNT(r.id) AS total_ratings,
+        (SELECT rating FROM ratings WHERE store_id = s.id AND user_id = ?) AS user_rating
       FROM stores s
       LEFT JOIN users u ON s.owner_id = u.id
       LEFT JOIN ratings r ON s.id = r.store_id
@@ -164,7 +165,7 @@ export const getStoreById = async (req, res) => {
       GROUP BY s.id, u.id
     `
 
-    const [stores] = await pool.query(query, [storeId])
+    const [stores] = await pool.query(query, [req.user.id, storeId])
 
     if (stores.length === 0) {
       return res.status(404).json({
@@ -198,10 +199,10 @@ export const createStore = async (req, res) => {
     }
 
     const trimmedName = name.trim()
-    if (trimmedName.length < 1 || trimmedName.length > 60) {
+    if (trimmedName.length < 20 || trimmedName.length > 60) {
       return res.status(400).json({
         success: false,
-        message: 'Store name must be between 1 and 60 characters long.',
+        message: 'Store name must be between 20 and 60 characters long.',
       })
     }
 
@@ -323,10 +324,10 @@ export const updateStore = async (req, res) => {
     let queryParams = []
 
     if (name !== undefined) {
-      if (typeof name !== 'string' || name.trim().length < 1 || name.trim().length > 60) {
+      if (typeof name !== 'string' || name.trim().length < 20 || name.trim().length > 60) {
         return res.status(400).json({
           success: false,
-          message: 'Store name must be between 1 and 60 characters long.',
+          message: 'Store name must be between 20 and 60 characters long.',
         })
       }
       updateFields.push('name = ?')
@@ -422,6 +423,7 @@ export const updateStore = async (req, res) => {
     const getUpdatedQuery = `
       SELECT 
         s.id,
+        s.directory_key,
         s.name,
         s.email,
         s.address,

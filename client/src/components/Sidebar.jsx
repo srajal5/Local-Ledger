@@ -15,11 +15,11 @@ export const Sidebar = ({ navigation, activeTab, onTabChange, roleConfig }) => {
       <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-sm shrink-0">
-            S
+            ✦
           </div>
           <div className="min-w-0">
             <span className="font-bold text-sm text-slate-900 dark:text-white tracking-tight block leading-none">
-              Store Rating
+              Local Ledger
             </span>
             <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block mt-1 leading-none">
               {roleConfig.subtitle}
@@ -53,6 +53,7 @@ export const Sidebar = ({ navigation, activeTab, onTabChange, roleConfig }) => {
           return (
             <button
               key={item.id}
+              aria-current={isActive ? "page" : undefined}
               onClick={() => onTabChange(item.id)}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 isActive

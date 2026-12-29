@@ -20,7 +20,7 @@ const validatePassword = (password) => {
 const validateEmail = (email) => {
   if (typeof email !== 'string') return false
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return emailRegex.test(email)
+  return email.length <= 255 && emailRegex.test(email)
 }
 
 /**
@@ -67,10 +67,10 @@ export const register = async (req, res) => {
 
     // Address length check (max 400 chars if provided)
     const formattedAddress = typeof address === 'string' ? address.trim() : null
-    if (formattedAddress && formattedAddress.length > 400) {
+    if (!formattedAddress || formattedAddress.length > 400) {
       return res.status(400).json({
         success: false,
-        message: 'Address cannot exceed 400 characters.',
+        message: 'Enter an address between 1 and 400 characters.',
       })
     }
 
@@ -87,6 +87,11 @@ export const register = async (req, res) => {
         success: false,
         message: 'An account with this email address already exists.',
       })
+    }
+
+    const jwtSecret = process.env.JWT_SECRET
+    if (!jwtSecret) {
+      throw new Error('JWT_SECRET is not configured on server.')
     }
 
     // Hash password
@@ -110,11 +115,6 @@ export const register = async (req, res) => {
 
     const userId = result.insertId
 
-    const jwtSecret = process.env.JWT_SECRET
-    if (!jwtSecret) {
-      throw new Error('JWT_SECRET is not configured on server.')
-    }
-
     // Generate JWT token
     const token = jwt.sign(
       { id: userId, email: cleanEmail, role: userRole },
@@ -135,6 +135,7 @@ export const register = async (req, res) => {
       },
     })
   } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') return res.status(409).json({success: false, message: 'Email already registered.'})
     console.error('Registration error:', error)
     res.status(500).json({
       success: false,

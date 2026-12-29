@@ -32,7 +32,9 @@ export const getAdminDashboardStats = async () => {
  */
 export const getAdminUsers = async (params = {}) => {
   const query = new URLSearchParams()
-  if (params.search) query.append('search', params.search)
+  for (const field of ['search', 'name', 'email', 'address']) {
+    if (params[field]) query.append(field, params[field])
+  }
   if (params.role) query.append('role', params.role)
   if (params.sortBy) query.append('sortBy', params.sortBy)
   if (params.sortOrder) query.append('sortOrder', params.sortOrder)
@@ -58,7 +60,9 @@ export const getAdminUsers = async (params = {}) => {
  */
 export const getAdminStores = async (params = {}) => {
   const query = new URLSearchParams()
-  if (params.search) query.append('search', params.search)
+  for (const field of ['search', 'name', 'email', 'address']) {
+    if (params[field]) query.append(field, params[field])
+  }
   if (params.sortBy) query.append('sortBy', params.sortBy)
   if (params.sortOrder) query.append('sortOrder', params.sortOrder)
   if (params.page) query.append('page', params.page)

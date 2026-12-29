@@ -29,7 +29,8 @@ const poolConfig = {
 // Enable SSL if explicitly requested or if connecting to AWS RDS in production
 if (process.env.DB_SSL === 'true') {
   poolConfig.ssl = {
-    rejectUnauthorized: false,
+    rejectUnauthorized: true,
+    ...(process.env.DB_CA && { ca: process.env.DB_CA.replace(/\\n/g, "\n") }),
   }
 }
 

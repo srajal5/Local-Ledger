@@ -1,5 +1,6 @@
 import React from 'react'
 import Navbar from './Navbar'
+import SiteFooter from './SiteFooter'
 import Sidebar from './Sidebar'
 
 const Icons = {
@@ -39,6 +40,7 @@ export const Layout = ({ role, activeTab, onTabChange, children }) => {
       { id: 'dashboard', label: 'Dashboard', icon: Icons.Dashboard },
       { id: 'users', label: 'Users', icon: Icons.Users },
       { id: 'stores', label: 'Stores', icon: Icons.Stores },
+      { id: 'profile', label: 'Profile', icon: Icons.Profile },
     ]
   } else if (role === 'STORE_OWNER') {
     roleConfig = {
@@ -64,7 +66,7 @@ export const Layout = ({ role, activeTab, onTabChange, children }) => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex font-sans antialiased">
+    <div className="portal min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex font-sans antialiased">
       <Sidebar 
         navigation={navigation} 
         activeTab={activeTab} 
@@ -85,6 +87,7 @@ export const Layout = ({ role, activeTab, onTabChange, children }) => {
             {children}
           </div>
         </main>
+        <SiteFooter onExplore={role === 'STORE_OWNER' ? undefined : () => onTabChange('stores')} onAccount={() => onTabChange('profile')} />
       </div>
     </div>
   )

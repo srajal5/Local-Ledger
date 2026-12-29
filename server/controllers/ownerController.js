@@ -11,7 +11,7 @@ export const getOwnerDashboard = async (req, res) => {
 
     // Fetch store owned by this user
     const [stores] = await pool.query(
-      'SELECT id, name, email, address, created_at, updated_at FROM stores WHERE owner_id = ?',
+      'SELECT id, directory_key, name, email, address, created_at, updated_at FROM stores WHERE owner_id = ? ORDER BY id',
       [ownerId]
     )
 
@@ -29,7 +29,8 @@ export const getOwnerDashboard = async (req, res) => {
       })
     }
 
-    const store = stores[0]
+    const store = req.query.store_id ? stores.find(item => item.id === Number(req.query.store_id)) : stores[0]
+    if (!store) return res.status(404).json({success: false, message: 'Store unavailable.'})
 
     // Fetch average rating & total ratings
     const [statsRows] = await pool.query(
@@ -78,6 +79,7 @@ export const getOwnerDashboard = async (req, res) => {
     res.json({
       success: true,
       store,
+      stores,
       stats: {
         average_rating: Number(statsRows[0].average_rating),
         total_ratings: Number(statsRows[0].total_ratings),
@@ -103,7 +105,7 @@ export const getOwnerRatings = async (req, res) => {
     const ownerId = req.user.id
 
     // Fetch store owned by this user
-    const [stores] = await pool.query('SELECT id, name FROM stores WHERE owner_id = ?', [ownerId])
+    const [stores] = await pool.query('SELECT id, name FROM stores WHERE owner_id = ? ORDER BY id', [ownerId])
 
     if (stores.length === 0) {
       return res.json({
@@ -120,7 +122,8 @@ export const getOwnerRatings = async (req, res) => {
       })
     }
 
-    const store = stores[0]
+    const store = req.query.store_id ? stores.find(item => item.id === Number(req.query.store_id)) : stores[0]
+    if (!store) return res.status(404).json({success: false, message: 'Store unavailable.'})
     const {
       search,
       rating,
@@ -140,9 +143,10 @@ export const getOwnerRatings = async (req, res) => {
       created_at: 'r.created_at',
       updated_at: 'r.updated_at',
       user_name: 'u.name',
+      user_email: 'u.email',
     }
 
-    const safeSortBy = (typeof sortBy === 'string' && allowedSortMap[sortBy]) ? allowedSortMap[sortBy] : 'r.created_at'
+    const safeSortBy = (typeof sortBy === 'string' && Object.hasOwn(allowedSortMap, sortBy)) ? allowedSortMap[sortBy] : 'r.created_at'
     const safeSortOrder = (typeof sortOrder === 'string' && sortOrder.toUpperCase() === 'ASC') ? 'ASC' : 'DESC'
 
     let whereClauses = ['r.store_id = ?']

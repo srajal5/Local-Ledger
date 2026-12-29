@@ -41,18 +41,8 @@ const allowedOrigins = process.env.ALLOWED_ORIGINS
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (e.g. mobile apps, curl, same-origin serverless)
-      if (!origin) return callback(null, true)
-      
-      // Allow allowed origins or any vercel.app deployment preview/production
-      if (
-        allowedOrigins.includes(origin) ||
-        origin.endsWith('.vercel.app') ||
-        process.env.NODE_ENV !== 'production'
-      ) {
-        return callback(null, true)
-      }
-      return callback(null, true)
+      callback(null, !origin || allowedOrigins.includes(origin))
+
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
@@ -70,6 +60,18 @@ app.use('/api/stores', storeRoutes)
 app.use('/api/ratings', ratingRoutes)
 app.use('/api/admin', adminRoutes)
 app.use('/api/owner', ownerRoutes)
+
+// Public directory exposes only fields needed by the guide.
+app.get('/api/directory', async (req, res) => {
+  const [stores] = await pool.query(`
+    SELECT s.id, s.directory_key, s.name, s.address,
+           ROUND(AVG(r.rating), 1) AS average_rating, COUNT(r.id) AS total_ratings
+    FROM stores s LEFT JOIN ratings r ON r.store_id = s.id
+    WHERE s.directory_key IS NOT NULL
+    GROUP BY s.id ORDER BY s.id
+  `)
+  res.json({ success: true, stores })
+})
 
 // Basic health check endpoint
 app.get('/api/health', (req, res) => {

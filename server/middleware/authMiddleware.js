@@ -1,3 +1,4 @@
+import pool from '../config/db.js'
 import jwt from 'jsonwebtoken'
 import { requireRole } from './roleMiddleware.js'
 
@@ -5,7 +6,7 @@ import { requireRole } from './roleMiddleware.js'
  * Middleware to verify JWT authentication token from Authorization header.
  * Expected header format: Authorization: Bearer <token>
  */
-export const authenticateToken = (req, res, next) => {
+export const authenticateToken = async (req, res, next) => {
   const authHeader = req.headers['authorization']
   const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null
 
@@ -25,19 +26,23 @@ export const authenticateToken = (req, res, next) => {
     })
   }
 
+  let decoded
   try {
     // Strictly restrict allowed algorithms to HS256 to prevent algorithm confusion/downgrade
-    const decoded = jwt.verify(token, jwtSecret, {
+    decoded = jwt.verify(token, jwtSecret, {
       algorithms: ['HS256'],
     })
-    req.user = decoded
-    next()
   } catch (error) {
     return res.status(401).json({
       success: false,
       message: 'Invalid or expired token. Please log in again.',
     })
   }
+
+  const [[account]] = await pool.query('SELECT id, email, role FROM users WHERE id = ?', [decoded.id])
+  if (!account) return res.status(401).json({ success: false, message: 'Account unavailable.' })
+  req.user = account
+  next()
 }
 
 export { requireRole }

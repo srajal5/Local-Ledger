@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import { getStores } from '../../services/storeService'
+import { getStores, getStoreById } from '../../services/storeService'
 import { submitRating } from '../../services/ratingService'
+import StorePhoto, { storeDetails } from '../../components/StorePhoto'
+import PortalBanner from '../../components/PortalBanner'
 import Alert from '../../components/common/Alert'
 import Loading from '../../components/Loading'
 import StarRating from '../../components/StarRating'
@@ -28,7 +30,7 @@ const getStoreCategory = (name = '') => {
   return { label: 'Local Store', color: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700' }
 }
 
-export const UserStores = () => {
+export const UserStores = ({ initialStore, onInitialStoreOpened }) => {
   const [stores, setStores] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -77,6 +79,21 @@ export const UserStores = () => {
     setSubmitSuccess('')
   }
 
+  useEffect(() => {
+    if (!initialStore) return
+    let active = true
+    getStoreById(initialStore).then(store => {
+      if (!active) return
+      openRatingModal(store)
+      onInitialStoreOpened()
+    }).catch(err => {
+      if (!active) return
+      setError(err.message)
+      onInitialStoreOpened()
+    })
+    return () => { active = false }
+  }, [initialStore, onInitialStoreOpened])
+
   const handleRatingSubmit = async () => {
     if (!selectedStore) return
     if (ratingValue < 1 || ratingValue > 5) {
@@ -109,20 +126,10 @@ export const UserStores = () => {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Explore Stores
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Discover places people recommend, share your experiences, and rate local businesses
-          </p>
-        </div>
-        <div className="text-xs font-medium text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-1.5 rounded-lg shrink-0 self-start sm:self-auto">
-          Total Stores: <span className="font-semibold text-slate-900 dark:text-white">{pagination.total}</span>
-        </div>
-      </div>
+      <PortalBanner title="Explore Stores" eyebrow="Pune directory" description={"Browse registered stores and rate the places you visit."} photo={<StorePhoto store={{ key: "chitale-baner-road" }} className="portal-banner-image" eager />}>
+
+        <span className="portal-count">{pagination.total} registered {pagination.total === 1 ? "store" : "stores"}</span>
+      </PortalBanner>
 
       {error && <Alert type="error" message={error} onClose={() => setError('')} />}
 
@@ -185,6 +192,7 @@ export const UserStores = () => {
             const totalRatings = Number(s.total_ratings || 0)
             const hasUserRated = s.user_rating !== null && s.user_rating !== undefined
             const category = getStoreCategory(s.name)
+            const details = storeDetails(s.directory_key)
 
             return (
               <div
@@ -192,6 +200,7 @@ export const UserStores = () => {
                 className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
               >
                 <div>
+                  <StorePhoto store={s} className="portal-store-photo" />
                   {/* Top Header: Avatar, Name, Category */}
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div className="flex items-center gap-3">
@@ -203,7 +212,7 @@ export const UserStores = () => {
                           {s.name}
                         </h3>
                         <span className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded border mt-0.5 ${category.color}`}>
-                          {category.label}
+                          {details?.category || category.label}
                         </span>
                       </div>
                     </div>
@@ -229,11 +238,12 @@ export const UserStores = () => {
                     )}
                   </div>
 
+                  {details && <a className="text-xs underline block mb-3" href={details.source} target="_blank" rel="noreferrer">{details.score.toFixed(1)} on {details.publisher} ↗</a>}
                   {/* Contact & Location Details */}
                   <div className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400 mb-4">
                     <div className="flex items-center gap-2 truncate">
                       <span className="text-slate-400 text-xs">✉</span>
-                      <span className="truncate">{s.email}</span>
+                      <span className="truncate">{s.email || "Contact email unavailable"}</span>
                     </div>
                     <div className="flex items-start gap-2">
                       <span className="text-slate-400 text-xs mt-0.5">⌖</span>
@@ -302,7 +312,7 @@ export const UserStores = () => {
       {/* Rating Submission / Modification Modal */}
       <Modal
         isOpen={!!selectedStore}
-        onClose={() => setSelectedStore(null)}
+        onClose={() => !submitting && setSelectedStore(null)}
         title={selectedStore ? `Rate ${selectedStore.name}` : 'Rate Store'}
       >
         {submitError && <Alert type="error" message={submitError} onClose={() => setSubmitError('')} />}

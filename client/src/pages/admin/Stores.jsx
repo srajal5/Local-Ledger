@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { getAdminStores, createAdminStore, getAdminUsers } from '../../services/adminService'
+import StorePhoto from '../../components/StorePhoto'
 import Alert from '../../components/common/Alert'
 import Loading from '../../components/Loading'
 import StarRating from '../../components/StarRating'
@@ -12,6 +13,7 @@ export const Stores = () => {
   const [error, setError] = useState('')
 
   const [search, setSearch] = useState('')
+  const [searchField, setSearchField] = useState('search')
   const [sortBy, setSortBy] = useState('created_at')
   const [sortOrder, setSortOrder] = useState('DESC')
   const [page, setPage] = useState(1)
@@ -36,7 +38,7 @@ export const Stores = () => {
     setError('')
     try {
       const res = await getAdminStores({
-        search,
+        [searchField]: search,
         sortBy,
         sortOrder,
         page,
@@ -62,7 +64,7 @@ export const Stores = () => {
 
   useEffect(() => {
     fetchStores()
-  }, [search, sortBy, sortOrder, page])
+  }, [search, searchField, sortBy, sortOrder, page])
 
   const handleOpenAddModal = () => {
     setFormError('')
@@ -82,8 +84,8 @@ export const Stores = () => {
   }
 
   const validateStoreForm = () => {
-    if (!formData.name || formData.name.trim().length < 1 || formData.name.trim().length > 60) {
-      return 'Store name must be between 1 and 60 characters long.'
+    if (!formData.name || formData.name.trim().length < 20 || formData.name.trim().length > 60) {
+      return 'Store name must be between 20 and 60 characters long.'
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!formData.email || !emailRegex.test(formData.email.trim())) {
@@ -159,6 +161,13 @@ export const Stores = () => {
 
       {/* Filter and Search Bar */}
       <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <select aria-label="Search field" className="border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-xs"
+          value={searchField} onChange={event => { setSearchField(event.target.value); setPage(1) }}>
+          <option value="search">All fields</option>
+          <option value="name">Name</option>
+          <option value="email">Email</option>
+          <option value="address">Address</option>
+        </select>
         <div className="relative flex-1">
           <svg className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -213,18 +222,20 @@ export const Stores = () => {
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 <tr>
-                  <th onClick={() => handleSort('name')} className="py-3 px-4 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors">
-                    Store {sortBy === 'name' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}
+                  <th aria-sort={sortBy === 'name' ? (sortOrder === 'ASC' ? 'ascending' : 'descending') : undefined} className="py-3 px-4">
+                    <button className="cursor-pointer" onClick={() => handleSort('name')}>Store {sortBy === 'name' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}</button>
                   </th>
-                  <th onClick={() => handleSort('email')} className="py-3 px-4 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors">
-                    Email {sortBy === 'email' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}
+                  <th aria-sort={sortBy === 'email' ? (sortOrder === 'ASC' ? 'ascending' : 'descending') : undefined} className="py-3 px-4">
+                    <button className="cursor-pointer" onClick={() => handleSort('email')}>Email {sortBy === 'email' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}</button>
                   </th>
-                  <th onClick={() => handleSort('address')} className="py-3 px-4 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors">
-                    Address {sortBy === 'address' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}
+                  <th aria-sort={sortBy === 'address' ? (sortOrder === 'ASC' ? 'ascending' : 'descending') : undefined} className="py-3 px-4">
+                    <button className="cursor-pointer" onClick={() => handleSort('address')}>Address {sortBy === 'address' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}</button>
                   </th>
-                  <th className="py-3 px-4">Owner</th>
-                  <th onClick={() => handleSort('average_rating')} className="py-3 px-4 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors">
-                    Average Rating {sortBy === 'average_rating' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}
+                  <th aria-sort={sortBy === 'owner_name' ? (sortOrder === 'ASC' ? 'ascending' : 'descending') : undefined} className="py-3 px-4">
+                    <button className="cursor-pointer" onClick={() => handleSort('owner_name')}>Owner</button>
+                  </th>
+                  <th aria-sort={sortBy === 'average_rating' ? (sortOrder === 'ASC' ? 'ascending' : 'descending') : undefined} className="py-3 px-4">
+                    <button className="cursor-pointer" onClick={() => handleSort('average_rating')}>Average Rating {sortBy === 'average_rating' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}</button>
                   </th>
                 </tr>
               </thead>
@@ -238,11 +249,11 @@ export const Stores = () => {
                     <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-850 transition-colors">
                       <td className="py-3 px-4 font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2.5">
                         <div className="w-7 h-7 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900 flex items-center justify-center text-xs font-bold shrink-0">
-                          {s.name.charAt(0).toUpperCase()}
+                          {s.directory_key ? <StorePhoto store={s} className="portal-thumbnail" /> : s.name.charAt(0).toUpperCase()}
                         </div>
                         <span className="truncate max-w-[180px]">{s.name}</span>
                       </td>
-                      <td className="py-3 px-4 text-slate-600 dark:text-slate-300">{s.email}</td>
+                      <td className="py-3 px-4 text-slate-600 dark:text-slate-300">{s.email || '—'}</td>
                       <td className="py-3 px-4 text-slate-500 dark:text-slate-400 max-w-xs truncate">{s.address}</td>
                       <td className="py-3 px-4">
                         {s.owner_name ? (
@@ -317,7 +328,7 @@ export const Stores = () => {
         <form onSubmit={handleCreateStore} className="space-y-3.5 pt-1">
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Store Name <span className="text-slate-400 font-normal">(Max 60 characters)</span> *
+              Store Name <span className="text-slate-400 font-normal">(20–60 characters)</span> *
             </label>
             <input
               type="text"
@@ -374,7 +385,7 @@ export const Stores = () => {
               autoComplete="street-address"
               value={formData.address}
               onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-              placeholder="e.g. 124 Tech Blvd, Austin, TX 78701"
+              placeholder="e.g. Baner Road, Pune 411045"
               required
               maxLength={400}
               rows={2}

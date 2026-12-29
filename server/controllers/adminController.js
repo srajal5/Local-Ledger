@@ -80,7 +80,7 @@ export const getAdminUsers = async (req, res) => {
     }
 
     const lowerSortBy = typeof sortBy === 'string' ? sortBy.toLowerCase() : ''
-    const safeSortBy = allowedSortMap[lowerSortBy] || allowedSortMap[sortBy] || 'u.created_at'
+    const safeSortBy = Object.hasOwn(allowedSortMap, lowerSortBy) ? allowedSortMap[lowerSortBy] : 'u.created_at'
     const safeSortOrder = (typeof sortOrder === 'string' && sortOrder.toUpperCase() === 'ASC') ? 'ASC' : 'DESC'
 
     let whereClauses = []
@@ -128,15 +128,15 @@ export const getAdminUsers = async (req, res) => {
         u.role, 
         u.created_at, 
         u.updated_at,
-        s.id AS store_id,
-        s.name AS store_name,
+        MIN(s.id) AS store_id,
+        GROUP_CONCAT(DISTINCT s.name ORDER BY s.name SEPARATOR ', ') AS store_name,
         COALESCE(ROUND(AVG(r.rating), 2), 0) AS store_rating,
         COUNT(r.id) AS store_total_ratings
       FROM users u
       LEFT JOIN stores s ON s.owner_id = u.id
       LEFT JOIN ratings r ON r.store_id = s.id
       ${whereSQL}
-      GROUP BY u.id, s.id
+      GROUP BY u.id
       ORDER BY ${safeSortBy} ${safeSortOrder} 
       LIMIT ? OFFSET ?
     `
@@ -191,6 +191,7 @@ export const getAdminStores = async (req, res) => {
       email: 's.email',
       address: 's.address',
       owner_id: 's.owner_id',
+      owner_name: 'u.name',
       rating: 'average_rating',
       average_rating: 'average_rating',
       total_ratings: 'total_ratings',
@@ -199,7 +200,7 @@ export const getAdminStores = async (req, res) => {
     }
 
     const lowerSortBy = typeof sortBy === 'string' ? sortBy.toLowerCase() : ''
-    const safeSortBy = allowedSortMap[lowerSortBy] || allowedSortMap[sortBy] || 's.created_at'
+    const safeSortBy = Object.hasOwn(allowedSortMap, lowerSortBy) ? allowedSortMap[lowerSortBy] : 's.created_at'
     const safeSortOrder = (typeof sortOrder === 'string' && sortOrder.toUpperCase() === 'ASC') ? 'ASC' : 'DESC'
 
     let whereClauses = []
@@ -247,6 +248,7 @@ export const getAdminStores = async (req, res) => {
         s.name,
         s.email,
         s.address,
+        s.directory_key,
         s.owner_id,
         s.created_at,
         s.updated_at,
@@ -315,7 +317,7 @@ export const getAdminRatings = async (req, res) => {
       user_name: 'u.name',
     }
 
-    const safeSortBy = (typeof sortBy === 'string' && allowedSortMap[sortBy]) ? allowedSortMap[sortBy] : 'r.created_at'
+    const safeSortBy = (typeof sortBy === 'string' && Object.hasOwn(allowedSortMap, sortBy)) ? allowedSortMap[sortBy] : 'r.created_at'
     const safeSortOrder = (typeof sortOrder === 'string' && sortOrder.toUpperCase() === 'ASC') ? 'ASC' : 'DESC'
 
     let whereClauses = []
@@ -370,7 +372,7 @@ export const getAdminRatings = async (req, res) => {
         r.rating,
         r.created_at,
         r.updated_at,
-        s.id AS store_id,
+        MIN(s.id) AS store_id,
         s.name AS store_name,
         u.id AS user_id,
         u.name AS user_name,

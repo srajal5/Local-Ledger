@@ -8,10 +8,12 @@ import StarRating from '../../components/StarRating'
 
 export const Users = () => {
   const [users, setUsers] = useState([])
+  const [selectedUser, setSelectedUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   const [search, setSearch] = useState('')
+  const [searchField, setSearchField] = useState('search')
   const [roleFilter, setRoleFilter] = useState('')
   const [sortBy, setSortBy] = useState('created_at')
   const [sortOrder, setSortOrder] = useState('DESC')
@@ -39,7 +41,7 @@ export const Users = () => {
     setError('')
     try {
       const res = await getAdminUsers({
-        search,
+        [searchField]: search,
         role: roleFilter,
         sortBy,
         sortOrder,
@@ -58,7 +60,7 @@ export const Users = () => {
   const fetchStoresList = async () => {
     try {
       const res = await getAdminStores({ limit: 100 })
-      setAvailableStores(res.stores || [])
+      setAvailableStores((res.stores || []).filter(store => !store.owner_id))
     } catch {
       // Non-critical
     }
@@ -66,7 +68,7 @@ export const Users = () => {
 
   useEffect(() => {
     fetchUsers()
-  }, [search, roleFilter, sortBy, sortOrder, page])
+  }, [search, searchField, roleFilter, sortBy, sortOrder, page])
 
   const handleOpenAddModal = () => {
     setFormError('')
@@ -102,8 +104,8 @@ export const Users = () => {
     if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(formData.password)) {
       return 'Password must contain at least one special character.'
     }
-    if (formData.address && formData.address.length > 400) {
-      return 'Address cannot exceed 400 characters.'
+    if (!formData.address.trim() || formData.address.length > 400) {
+      return 'Enter an address between 1 and 400 characters.'
     }
     return null
   }
@@ -121,31 +123,14 @@ export const Users = () => {
 
     setSubmitting(true)
     try {
-      const createdUser = await createAdminUser({
+      await createAdminUser({
         name: formData.name.trim(),
         email: formData.email.trim(),
         password: formData.password,
-        address: formData.address.trim() || null,
+        address: formData.address.trim(),
         role: formData.role,
+        store_id: formData.store_id || undefined,
       })
-
-      // If STORE_OWNER and a store was selected, assign the store
-      if (formData.role === 'STORE_OWNER' && formData.store_id && createdUser?.id) {
-        try {
-          const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
-          const token = localStorage.getItem('token')
-          await fetch(`${API_BASE}/stores/${formData.store_id}`, {
-            method: 'PUT',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: token ? `Bearer ${token}` : '',
-            },
-            body: JSON.stringify({ owner_id: createdUser.id }),
-          })
-        } catch {
-          // Non-blocking
-        }
-      }
 
       setFormSuccess('User successfully created!')
       setFormData({
@@ -194,6 +179,13 @@ export const Users = () => {
 
       {/* Filter and Search Bar */}
       <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <select aria-label="Search field" className="border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-xs"
+          value={searchField} onChange={event => { setSearchField(event.target.value); setPage(1) }}>
+          <option value="search">All fields</option>
+          <option value="name">Name</option>
+          <option value="email">Email</option>
+          <option value="address">Address</option>
+        </select>
         <div className="relative flex-1">
           <svg className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -262,17 +254,17 @@ export const Users = () => {
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 <tr>
-                  <th onClick={() => handleSort('name')} className="py-3 px-4 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors">
-                    Name {sortBy === 'name' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}
+                  <th aria-sort={sortBy === 'name' ? (sortOrder === 'ASC' ? 'ascending' : 'descending') : undefined} className="py-3 px-4">
+                    <button className="cursor-pointer" onClick={() => handleSort('name')}>Name {sortBy === 'name' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}</button>
                   </th>
-                  <th onClick={() => handleSort('email')} className="py-3 px-4 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors">
-                    Email {sortBy === 'email' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}
+                  <th aria-sort={sortBy === 'email' ? (sortOrder === 'ASC' ? 'ascending' : 'descending') : undefined} className="py-3 px-4">
+                    <button className="cursor-pointer" onClick={() => handleSort('email')}>Email {sortBy === 'email' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}</button>
                   </th>
-                  <th onClick={() => handleSort('address')} className="py-3 px-4 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors">
-                    Address {sortBy === 'address' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}
+                  <th aria-sort={sortBy === 'address' ? (sortOrder === 'ASC' ? 'ascending' : 'descending') : undefined} className="py-3 px-4">
+                    <button className="cursor-pointer" onClick={() => handleSort('address')}>Address {sortBy === 'address' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}</button>
                   </th>
-                  <th onClick={() => handleSort('role')} className="py-3 px-4 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors">
-                    Role {sortBy === 'role' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}
+                  <th aria-sort={sortBy === 'role' ? (sortOrder === 'ASC' ? 'ascending' : 'descending') : undefined} className="py-3 px-4">
+                    <button className="cursor-pointer" onClick={() => handleSort('role')}>Role {sortBy === 'role' ? (sortOrder === 'ASC' ? '↑' : '↓') : ''}</button>
                   </th>
                   <th className="py-3 px-4">Store / Rating</th>
                 </tr>
@@ -288,7 +280,7 @@ export const Users = () => {
                         <div className="w-7 h-7 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center text-xs font-bold shrink-0">
                           {u.name.charAt(0).toUpperCase()}
                         </div>
-                        <span className="truncate max-w-[180px]">{u.name}</span>
+                        <button className="text-left underline underline-offset-2" onClick={() => setSelectedUser(u)}>{u.name}</button>
                       </td>
                       <td className="py-3 px-4 text-slate-600 dark:text-slate-300">{u.email}</td>
                       <td className="py-3 px-4 text-slate-500 dark:text-slate-400 max-w-xs truncate">{u.address || '—'}</td>
@@ -359,6 +351,21 @@ export const Users = () => {
           </div>
         )}
       </div>
+
+      <Modal isOpen={!!selectedUser} title="User details" onClose={() => setSelectedUser(null)}>
+        {selectedUser && <dl className="space-y-3">
+          {Object.entries({
+            Name: selectedUser.name,
+            Email: selectedUser.email,
+            Address: selectedUser.address,
+            Role: selectedUser.role.replaceAll('_', ' '),
+            ...(selectedUser.role === 'STORE_OWNER' && {
+              Stores: selectedUser.store_name || 'Unassigned',
+              Rating: selectedUser.store_total_ratings ? Number(selectedUser.store_rating).toFixed(2) + ' / 5' : 'No ratings yet'
+            })
+          }).map(([label, value]) => <div key={label}><dt className="font-bold">{label}</dt><dd className="break-words">{value}</dd></div>)}
+        </dl>}
+      </Modal>
 
       {/* Add User Modal */}
       <Modal
@@ -466,7 +473,7 @@ export const Users = () => {
               autoComplete="street-address"
               value={formData.address}
               onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-              placeholder="e.g. 123 Tech Boulevard, Suite 400, New York, NY"
+              placeholder="e.g. Baner Road, Pune 411045"
               maxLength={400}
               rows={2}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100 text-xs focus:outline-none focus:border-indigo-600 focus:bg-white dark:focus:bg-slate-900"

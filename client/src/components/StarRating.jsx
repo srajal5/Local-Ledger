@@ -25,6 +25,7 @@ export const StarRating = ({
             key={star}
             type="button"
             disabled={disabled}
+            aria-pressed={disabled ? undefined : star === value}
             onClick={() => onChange && onChange(star)}
             onMouseEnter={() => !disabled && setHoverValue(star)}
             onMouseLeave={() => !disabled && setHoverValue(0)}

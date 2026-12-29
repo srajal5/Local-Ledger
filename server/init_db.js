@@ -13,6 +13,7 @@ async function initDB() {
 
   const dbName = process.env.DB_NAME || 'store_rating_db'
 
+  if (!/^[a-zA-Z0-9_]+$/.test(dbName)) throw new Error('Invalid database name')
   console.log(`Creating database '${dbName}' if not exists...`)
   await connection.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``)
   await connection.query(`USE \`${dbName}\``)
@@ -38,12 +39,28 @@ async function initDB() {
       name VARCHAR(60) NOT NULL,
       email VARCHAR(255) NOT NULL UNIQUE,
       address VARCHAR(400) NOT NULL,
-      owner_id INT NOT NULL,
+      owner_id INT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
+      FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE SET NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
   `)
+
+  // Existing installations may require an owner and a store contact email.
+  const [columns] = await connection.query('SHOW COLUMNS FROM stores')
+  if (columns.find(column => column.Field === 'owner_id').Null === 'NO') {
+    const [keys] = await connection.query(
+      "SELECT CONSTRAINT_NAME AS name FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'stores' AND COLUMN_NAME = 'owner_id' AND REFERENCED_TABLE_NAME = 'users'"
+    )
+    const drop = keys.map(key => 'DROP FOREIGN KEY ' + mysql.escapeId(key.name) + ', ').join('')
+    await connection.query('ALTER TABLE stores ' + drop + 'MODIFY owner_id INT NULL, ADD FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE SET NULL')
+  }
+  if (columns.find(column => column.Field === 'email').Null === 'NO') {
+    await connection.query('ALTER TABLE stores MODIFY email VARCHAR(255) NULL')
+  }
+  if (!columns.some(column => column.Field === 'directory_key')) {
+    await connection.query('ALTER TABLE stores ADD directory_key VARCHAR(80) NULL UNIQUE')
+  }
 
   console.log('Creating ratings table...')
   await connection.query(`

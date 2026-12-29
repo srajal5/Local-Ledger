@@ -1,51 +1,38 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
-export const Modal = ({ isOpen, onClose, title, children }) => {
+export default function Modal({ isOpen, onClose, title, children }) {
+  const dialog = useRef(null)
+  const titleId = useId()
+
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = 'unset'
-    }
+    if (!isOpen) return
+    const element = dialog.current
+    const active = document.activeElement
+    const overflow = document.body.style.overflow
+    element.showModal()
+    document.body.style.overflow = 'hidden'
     return () => {
-      document.body.style.overflow = 'unset'
+      element.close()
+      document.body.style.overflow = overflow
+      active?.focus({ preventScroll: true })
     }
   }, [isOpen])
 
   if (!isOpen) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-      {/* Overlay Backdrop */}
-      <div 
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      
-      {/* Modal Dialog */}
-      <div className="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] z-10">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">{title}</h2>
-          <button
-            onClick={onClose}
-            className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label="Close dialog"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-        
-        <div className="p-5 overflow-y-auto text-slate-800 dark:text-slate-200">
-          {children}
-        </div>
+    <dialog ref={dialog} aria-labelledby={titleId} onCancel={event => { event.preventDefault(); onClose() }}
+      onClick={event => { if (event.target === event.currentTarget) onClose() }}
+      className="m-auto w-[calc(100%-2rem)] max-w-lg max-h-[90dvh] rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 shadow-xl backdrop:bg-slate-900/55">
+      <div>
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+          <h2 id={titleId} className="font-bold">{title}</h2>
+          <button type="button" className="cursor-pointer rounded px-2 text-xl" onClick={onClose} aria-label="Close dialog">×</button>
+        </header>
+        <div className="p-5">{children}</div>
       </div>
-    </div>,
+    </dialog>,
     document.body
   )
 }
-
-export default Modal
