@@ -295,5 +295,125 @@
       "summary": "Liked the fabric and slim fit of a pair of grey formal trousers and found the colour easy to wear with other outfits.",
       "source": "https://magicpin.in/Pune/Grand-Highstreet-Mall/Fashion/Pantaloons/store/ac279b/reviews"
     }
+  },
+  {
+    "key": "the-flour-works-baner",
+    "name": "The Flour Works",
+    "area": "Baner",
+    "category": "Dining",
+    "address": "6/1/1, Deron Hills, Hill Road, opposite the Bata showroom, Baner, Pune",
+    "landmark": "Deron Hills",
+    "description": "Breakfast, pasta and European dishes on Hill Road.",
+    "score": 4.7,
+    "count": "17",
+    "publisher": "magicpin",
+    "source": "https://magicpin.in/Pune/Baner/Restaurant/The-Flour-Works/store/1571493",
+    "photoUrl": "https://magicpin.in/Pune/Baner/Restaurant/The-Flour-Works/store/1571493/photos",
+    "checkedOn": "2026-12-30",
+    "review": {
+      "author": "Dattatray Asawale",
+      "summary": "Left a positive rating after a visit in July 2024.",
+      "source": "https://magicpin.in/Pune/Baner/Restaurant/The-Flour-Works/store/1571493/reviews"
+    }
+  },
+  {
+    "key": "belgian-waffle-hinjewadi",
+    "name": "The Belgian Waffle Co.",
+    "area": "Hinjewadi",
+    "category": "Desserts",
+    "address": "Shop 10, ground floor, Sakhare Complex, behind Mezza 9, Hinjewadi, Pune",
+    "landmark": "Sakhare Complex",
+    "description": "A waffle counter behind Mezza 9 serving chocolate waffles and waffle cakes.",
+    "score": 4.3,
+    "count": "31",
+    "publisher": "magicpin",
+    "source": "https://magicpin.in/Pune/Grand-Highstreet-Mall/Restaurant/The-Belgian-Waffle-Co./store/362394",
+    "photoUrl": "https://magicpin.in/Pune/Grand-Highstreet-Mall/Restaurant/The-Belgian-Waffle-Co./store/362394/photos",
+    "checkedOn": "2026-12-30",
+    "review": {
+      "author": "Sanchit Garg",
+      "summary": "Liked the chocolate in the Oreo waffle cake and how the order was presented.",
+      "source": "https://magicpin.in/Pune/Grand-Highstreet-Mall/Restaurant/The-Belgian-Waffle-Co./store/362394/reviews"
+    }
+  },
+  {
+    "key": "naturals-baner",
+    "name": "Naturals Ice Cream",
+    "area": "Baner",
+    "category": "Desserts",
+    "address": "Shop 6, Survey 105/3, Amar Sadanand Tech Park, Baner Road, Pune",
+    "landmark": "Amar Sadanand Tech Park",
+    "description": "Fruit ice cream on Baner Road, with tender coconut and roasted almond on the menu.",
+    "score": 4.3,
+    "count": "618",
+    "publisher": "magicpin",
+    "source": "https://magicpin.in/Pune/Baner/Restaurant/Natural-Ice-Cream/store/82c1a",
+    "photoUrl": "https://magicpin.in/Pune/Baner/Restaurant/Natural-Ice-Cream/store/82c1a/photos",
+    "checkedOn": "2026-12-30",
+    "review": {
+      "author": "Shweta Prabha",
+      "summary": "Picked out the blueberry ice cream as the highlight of the visit.",
+      "source": "https://magicpin.in/Pune/Baner/Restaurant/Natural-Ice-Cream/store/82c1a/reviews"
+    }
+  },
+  {
+    "key": "monginis-hinjewadi",
+    "name": "Monginis Cake Shop",
+    "area": "Hinjewadi",
+    "category": "Bakeries",
+    "address": "Shop 1, Narayan Complex, Wakad–Hinjewadi Road, near Central Bank of India, Hinjewadi, Pune",
+    "landmark": "Narayan Complex",
+    "description": "A cake shop on the Wakad road with eggless cakes and savoury snacks.",
+    "score": 4.4,
+    "count": "130",
+    "publisher": "magicpin",
+    "source": "https://magicpin.in/Pune/Hinjawadi/Restaurant/Monginis/store/82c99",
+    "photoUrl": "https://magicpin.in/Pune/Hinjawadi/Restaurant/Monginis/store/82c99/photos",
+    "checkedOn": "2026-12-30",
+    "review": {
+      "author": "Amrutha K b",
+      "summary": "Found the eggless pineapple cake a good size and price for a family dinner.",
+      "source": "https://magicpin.in/Pune/Hinjawadi/Restaurant/Monginis/store/82c99/reviews"
+    }
+  },
+  {
+    "key": "titan-eye-plus-baner",
+    "name": "Titan Eye Plus",
+    "area": "Baner",
+    "category": "Eyewear",
+    "address": "Shop 1, Vasudha House, Baner Road, near Cosmos Bank, Baner, Pune",
+    "landmark": "Vasudha House",
+    "description": "Frames and contact lenses at the Vasudha House branch near Cosmos Bank.",
+    "score": 4.6,
+    "count": "194",
+    "publisher": "magicpin",
+    "source": "https://magicpin.in/Pune/Baner/Fashion/Titan-Eye-Plus/store/31b106",
+    "photoUrl": "https://magicpin.in/Pune/Baner/Fashion/Titan-Eye-Plus/store/31b106/photos",
+    "checkedOn": "2026-12-30",
+    "review": {
+      "author": "Sumit Gupta",
+      "summary": "Mentioned both the service from the team and the quality of the products.",
+      "source": "https://magicpin.in/Pune/Baner/Fashion/Titan-Eye-Plus/store/31b106/reviews"
+    }
+  },
+  {
+    "key": "max-fashion-hinjewadi",
+    "name": "Max Fashion",
+    "area": "Hinjewadi",
+    "category": "Fashion",
+    "address": "Grand Highstreet Mall, Phase 1, Rajiv Gandhi Infotech Park, Hinjewadi, Pune 411057",
+    "landmark": "Grand Highstreet Mall",
+    "description": "Clothing, footwear and accessories for the family in the Phase 1 shopping centre.",
+    "score": 4.7,
+    "count": "111",
+    "publisher": "magicpin",
+    "source": "https://magicpin.in/Pune/Hinjawadi/Fashion/Max-Fashion/store/1583809",
+    "photoUrl": "https://magicpin.in/Pune/Hinjawadi/Fashion/Max-Fashion/store/1583809/photos",
+    "checkedOn": "2026-12-30",
+    "review": {
+      "author": "Santosh Kawtikwar",
+      "summary": "Reported that redeeming a gift voucher went smoothly.",
+      "source": "https://magicpin.in/Pune/Hinjawadi/Fashion/Max-Fashion/store/1583809/reviews"
+    }
   }
 ]

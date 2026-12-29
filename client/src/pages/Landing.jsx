@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Brand from '../components/Brand'
 import Modal from '../components/Modal'
+import StoreComparison, { localScore } from '../components/StoreComparison'
 import StorePhoto, { catalog } from '../components/StorePhoto'
 
 export function PublicHeader({ onNavigate }) {
@@ -14,6 +15,11 @@ export function PublicHeader({ onNavigate }) {
   </div></header>
 }
 
+function publishedCount(store) {
+  const count = String(store.count).replaceAll(',', '').toLowerCase()
+  return parseFloat(count) * (count.endsWith('k') ? 1000 : 1)
+}
+
 export default function Landing({ onNavigate, directoryVisit }) {
   const [registered, setRegistered] = useState([])
   const [lookupFailed, setLookupFailed] = useState(false)
@@ -21,6 +27,13 @@ export default function Landing({ onNavigate, directoryVisit }) {
   const [category, setCategory] = useState('All categories')
   const [sort, setSort] = useState('featured')
   const [area, setArea] = useState('All areas')
+  const [minScore, setMinScore] = useState('')
+  const [comparison, setComparison] = useState([])
+  const [compareOpen, setCompareOpen] = useState(false)
+
+  function toggleComparison(key) {
+    setComparison(keys => keys.includes(key) ? keys.filter(item => item !== key) : [...keys, key].slice(0, 2))
+  }
   const [selectedKey, setSelectedKey] = useState(null)
   const directory = useRef(null)
 
@@ -38,7 +51,14 @@ export default function Landing({ onNavigate, directoryVisit }) {
   }, [])
 
   useEffect(() => {
-    if (directoryVisit) directory.current?.scrollIntoView()
+    if (!directoryVisit) return
+    if (directoryVisit.area) {
+      setArea(directoryVisit.area)
+      setCategory('All categories')
+      setMinScore('')
+      setQuery('')
+    }
+    directory.current?.scrollIntoView()
   }, [directoryVisit])
 
   const categories = [...new Set(catalog.map(store => store.category))].sort()
@@ -52,11 +72,12 @@ export default function Landing({ onNavigate, directoryVisit }) {
     const words = query.toLowerCase().replace(/hinjawadi/g, 'hinjewadi').trim().split(/\s+/)
     const matchesArea = area === 'All areas' || area === store.area
     const matchesCategory = category === 'All categories' || category === store.category
-    return matchesArea && matchesCategory && words.every(word => searchable.includes(word))
+    return matchesArea && matchesCategory && store.score >= Number(minScore) && words.every(word => searchable.includes(word))
   })
 
   if (sort === 'name') visible.sort((left, right) => left.name.localeCompare(right.name))
   if (sort === 'score') visible.sort((left, right) => right.score - left.score)
+  if (sort === 'volume') visible.sort((left, right) => publishedCount(right) - publishedCount(left))
 
   return <main className="ledger-main">
     <section className="site-wrap ledger-hero">
@@ -91,33 +112,43 @@ export default function Landing({ onNavigate, directoryVisit }) {
           <label>Category <select value={category} onChange={event => setCategory(event.target.value)}>
             {['All categories', ...categories].map(item => <option key={item}>{item}</option>)}
           </select></label>
+          <label>Published score <select aria-label="Published score" value={minScore} onChange={event => setMinScore(event.target.value)}>
+            <option value="">Any score</option><option value="4">4.0 and up</option><option value="4.5">4.5 and up</option>
+          </select></label>
           <label>Sort by <select value={sort} onChange={event => setSort(event.target.value)}>
             <option value="featured">Featured</option>
             <option value="name">Name A–Z</option>
-            <option value="score">Published score</option>
+            <option value="score">Highest published score</option>
+            <option value="volume">Most published ratings</option>
           </select></label>
         </div>
         <p className="directory-count" aria-live="polite">{visible.length} {visible.length === 1 ? 'place' : 'places'}{query.trim() && ` matching “${query.trim()}”`}</p>
-        {visible.length === 0 ? <div className="directory-empty"><p>No places match your search.</p><button className="ledger-link" onClick={() => { setArea('All areas'); setCategory('All categories'); setQuery('') }}>Clear filters</button></div> :
+        {visible.length === 0 ? <div className="directory-empty"><p>No places match your search.</p><button className="ledger-link" onClick={() => { setArea('All areas'); setCategory('All categories'); setMinScore(''); setQuery('') }}>Clear filters</button></div> :
           <div className="directory-grid">{visible.map(store => <article className="place-card" key={store.key}>
-            <button className="place-photo" onClick={() => setSelectedKey(store.key)} aria-label={`View ${store.name}`}><StorePhoto store={store} /></button>
+            {store.image ? <button className="place-photo" onClick={() => setSelectedKey(store.key)} aria-label={`View ${store.name}`}><StorePhoto store={store} /></button> :
+              <div className="address-card"><span>{store.area} · Pune</span><strong>{store.landmark}</strong><a href={store.photoUrl} target="_blank" rel="noreferrer" aria-label={`See photos of ${store.name}`}>Branch photos ↗</a></div>}
             <div className="place-body">
               <p className="place-meta">{store.category} · {store.area}</p>
               <h3>{store.name}</h3>
               <p className="place-description">{store.description}</p>
               <div className="place-rating"><strong><span aria-hidden="true">★</span> {store.score.toFixed(1)}</strong><a href={store.source} target="_blank" rel="noreferrer">{store.publisher} · {store.count} ↗</a></div>
-              <button className="ledger-link" onClick={() => setSelectedKey(store.key)}>View store <span aria-hidden="true">↗</span></button>
+              <div className="card-actions">
+                <button className="ledger-link" onClick={() => setSelectedKey(store.key)}>View store <span aria-hidden="true">↗</span></button>
+                <button className="compare-choice" aria-pressed={comparison.includes(store.key)} aria-label={`Compare ${store.name}`} disabled={comparison.length === 2 && !comparison.includes(store.key)} onClick={() => toggleComparison(store.key)}>{comparison.includes(store.key) ? '✓ Selected' : '+ Compare'}</button>
+              </div>
             </div>
           </article>)}</div>}
+        <StoreComparison stores={comparison.map(key => stores.find(store => store.key === key))} open={compareOpen} onOpen={() => setCompareOpen(true)} onClose={() => setCompareOpen(false)} onRemove={toggleComparison} lookupFailed={lookupFailed} />
       </section>
     </div>
     <Modal isOpen={!!selected} onClose={() => setSelectedKey(null)} title={selected?.name}>
       {selected && <div className="store-detail">
         <StorePhoto store={selected} />
-        <a className="photo-credit" href={selected.photoUrl || selected.website} target="_blank" rel="noreferrer">Photo by {selected.photoCredit} ↗</a>
+        <a className="photo-credit" href={selected.photoUrl || selected.website} target="_blank" rel="noreferrer">{selected.photoCredit ? `Photo by ${selected.photoCredit}` : 'Open branch photo gallery'} ↗</a>
         <p>{selected.address}</p>
-        <p><strong>Local Ledger rating</strong><br />{selected.total_ratings ? `${Number(selected.average_rating).toFixed(1)} / 5 from ${selected.total_ratings} rating(s)` : selected.id ? 'No Local Ledger ratings yet.' : lookupFailed ? 'Live ratings are unavailable.' : 'Local listing unavailable.'}</p>
-        <p><a className="ledger-link" href={selected.source} target="_blank" rel="noreferrer">Published rating on {selected.publisher} ↗</a></p>
+        <p><strong>Local Ledger rating</strong><br />{localScore(selected, lookupFailed)}</p>
+        <p><a className="ledger-link" href={selected.source} target="_blank" rel="noreferrer">{selected.score.toFixed(1)} / 5 from {selected.count} ratings on {selected.publisher} ↗</a>
+          {selected.checkedOn && <small className="snapshot-date">Source checked <time dateTime={selected.checkedOn}>{new Date(selected.checkedOn + 'T12:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</time></small>}</p>
         {selected.review && <div className="sourced-review">
           <h3>Customer feedback</h3><strong>{selected.review.author}{selected.review.stars && ` · ${selected.review.stars}/5 on ${selected.publisher}`}</strong>
           <p>{selected.review.summary}</p>

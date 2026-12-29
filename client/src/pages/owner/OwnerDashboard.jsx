@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { getOwnerDashboard, getOwnerRatings } from '../../services/ownerService'
 import StorePhoto from '../../components/StorePhoto'
 import PortalBanner from '../../components/PortalBanner'
@@ -22,7 +22,9 @@ export const OwnerDashboard = () => {
   const [limit] = useState(10)
   const [pagination, setPagination] = useState({ total: 0, totalPages: 1 })
 
+  const activeRequest = useRef(0)
   const fetchDashboardData = async () => {
+    const request = ++activeRequest.current
     setLoading(true)
     setError('')
     try {
@@ -38,18 +40,20 @@ export const OwnerDashboard = () => {
           limit,
         }),
       ])
+      if (request !== activeRequest.current) return
       setDashboardData(dashRes)
       setRatings(ratingsRes.ratings || [])
       setPagination(ratingsRes.pagination || { total: 0, totalPages: 1 })
     } catch (err) {
-      setError(err.message || 'Failed to load store dashboard data')
+      if (request === activeRequest.current) setError(err.message || 'Failed to load store dashboard data')
     } finally {
-      setLoading(false)
+      if (request === activeRequest.current) setLoading(false)
     }
   }
 
   useEffect(() => {
     fetchDashboardData()
+    return () => { activeRequest.current += 1 }
   }, [storeId, search, ratingFilter, sortBy, sortOrder, page])
 
   const handleSort = (field) => {
@@ -169,18 +173,19 @@ export const OwnerDashboard = () => {
                 const count = distribution[star] || 0
                 const percent = totalRatingsCount > 0 ? (count / totalRatingsCount) * 100 : 0
                 return (
-                  <div key={star} className="flex items-center gap-2.5 text-xs">
+                  <button key={star} type="button" aria-pressed={ratingFilter === String(star)} aria-label={`Filter customer ratings by ${star} stars`} className="owner-rating-filter flex w-full items-center gap-2.5 text-xs"
+                    onClick={() => { setRatingFilter(ratingFilter === String(star) ? '' : String(star)); setPage(1) }}>
                     <span className="w-10 font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1">
                       {star} <span className="text-amber-500 text-[11px]">★</span>
                     </span>
-                    <div className="flex-1 h-2 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">
-                      <div
-                        className="h-full bg-amber-400 rounded-full transition-all duration-300"
+                    <span className="flex-1 h-2 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                      <span
+                        className="block h-full bg-amber-400 rounded-full transition-all duration-300"
                         style={{ width: `${percent}%` }}
                       />
-                    </div>
+                    </span>
                     <span className="w-6 text-right font-medium text-slate-500">{count}</span>
-                  </div>
+                  </button>
                 )
               })}
             </div>
@@ -219,6 +224,7 @@ export const OwnerDashboard = () => {
 
           <div className="flex items-center gap-2">
             <select
+              aria-label="Filter by star rating"
               value={ratingFilter}
               onChange={(e) => {
                 setRatingFilter(e.target.value)

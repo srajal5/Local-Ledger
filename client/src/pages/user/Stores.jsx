@@ -239,6 +239,7 @@ export const UserStores = ({ initialStore, onInitialStoreOpened }) => {
                   </div>
 
                   {details && <a className="text-xs underline block mb-3" href={details.source} target="_blank" rel="noreferrer">{details.score.toFixed(1)} on {details.publisher} ↗</a>}
+                  {details?.photoUrl && <a className="text-xs underline block mb-3" href={details.photoUrl} target="_blank" rel="noreferrer">Branch photos ↗</a>}
                   {/* Contact & Location Details */}
                   <div className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400 mb-4">
                     <div className="flex items-center gap-2 truncate">

@@ -1,6 +1,6 @@
 # Local Ledger
 
-Local Ledger is a Pune store-rating app built with React, Express and MySQL 8. The public guide covers 14 real branches in Baner and Hinjewadi. Customers use one account to rate stores, and the same sign-in routes administrators and store owners to their dashboards.
+Local Ledger is a Pune store-rating app built with React, Express and MySQL 8. The public guide covers 20 branches in Baner and Hinjewadi. Customers use one account to rate stores, and the same sign-in routes administrators and store owners to their dashboards.
 
 ## Run the project
 
@@ -27,7 +27,7 @@ Open [http://localhost:5000](http://localhost:5000). For frontend development, r
 
 Run `npm.cmd run db:seed -- --local-demo` against a local development database to create a demo administrator and owner. The command prints generated credentials when it first creates each account. Customers can sign up in the app.
 
-For a regular deployment, create the first account through signup and have a database administrator promote that account to `ADMIN`. Subsequent administrators and owners can be created in the admin console.
+For a regular deployment, create the first account through signup and have a database administrator promote that account to `ADMIN`. Sign in with that account, open **Users → Add User**, choose the role and enter the new account's details. When creating a store owner, select an unassigned store in **Assigned Store**. Sign out and use the new account's email and password to open its workspace. Public registration always creates a customer account.
 
 ## What each role can do
 
@@ -49,6 +49,8 @@ The guide shows published rating snapshots with direct source links. Local Ledge
 
 The 11 added listings link to their branch photo galleries, published rating snapshots, and customer feedback. The app does not import third-party customer accounts or count published scores in platform averages. Chitale Bandhu's feedback is attributed to PageNearby, and the Croma Hinjewadi review is linked to Croma's branch page.
 
-The footer offers Light, Dark and System appearance modes and explains how published and Local Ledger ratings work. Appearance saves in the browser across public pages, sign-in, and role portals.
+Six additional branches include a source check date, a link to the branch photo gallery and attributed customer feedback. After pulling a directory update, run `npm.cmd run db:seed` to register the new places in MySQL. The seed preserves existing stores, ownership and ratings.
+
+Visitors can compare two stores across neighbourhoods, filter by published score and sort by rating volume. Owners can select a star row in their dashboard to filter the customer list. The footer links to neighbourhoods, explains account roles and remembers the selected appearance across pages.
 
 The guide takes cues from the search-first browsing and visible rating sources used by review platforms. [Trustpilot](https://www.trustpilot.com/) · [ResellerRatings](https://www.resellerratings.com/) · [MouthShut](https://www.mouthshut.com/index) · [Reviews.io](https://www.reviews.io/) · [Stamped](https://stamped.io/) · [Yotpo](https://www.yotpo.com/)

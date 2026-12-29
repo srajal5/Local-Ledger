@@ -43,7 +43,7 @@ function MainContent() {
   function navigate(next, directory = false, storeId) {
     if (storeId) setRatingStore(storeId)
     setView(next)
-    setDirectoryVisit(current => directory ? current + 1 : 0)
+    setDirectoryVisit(directory ? { area: typeof directory === 'string' ? directory : null } : null)
     if (!directory) window.scrollTo(0, 0)
   }
 
@@ -68,7 +68,7 @@ function MainContent() {
             <Register onSuccess={signedIn} onSwitchToLogin={() => navigate('login')} />}
         </div>
       </main>}
-    <SiteFooter onExplore={() => navigate('home', true)} onAccount={() => navigate('login')} accountLabel="Sign in" />
+    <SiteFooter onExplore={() => navigate('home', 'All areas')} onArea={area => navigate('home', area)} onAccount={() => navigate('login')} accountLabel="Sign in" />
   </div>
 }
 
