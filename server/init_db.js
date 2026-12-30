@@ -9,6 +9,12 @@ async function initDB() {
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     port: Number(process.env.DB_PORT) || 3306,
+    ...(process.env.DB_SSL === 'true' && {
+      ssl: {
+        rejectUnauthorized: true,
+        ...(process.env.DB_CA && { ca: process.env.DB_CA.replace(/\\n/g, '\n') }),
+      },
+    }),
   })
 
   const dbName = process.env.DB_NAME || 'store_rating_db'
@@ -36,6 +42,7 @@ async function initDB() {
   await connection.query(`
     CREATE TABLE IF NOT EXISTS stores (
       id INT AUTO_INCREMENT PRIMARY KEY,
+      directory_key VARCHAR(80) NULL UNIQUE,
       name VARCHAR(60) NOT NULL,
       email VARCHAR(255) NOT NULL UNIQUE,
       address VARCHAR(400) NOT NULL,
@@ -59,7 +66,11 @@ async function initDB() {
     await connection.query('ALTER TABLE stores MODIFY email VARCHAR(255) NULL')
   }
   if (!columns.some(column => column.Field === 'directory_key')) {
-    await connection.query('ALTER TABLE stores ADD directory_key VARCHAR(80) NULL UNIQUE')
+    await connection.query('ALTER TABLE stores ADD directory_key VARCHAR(80) NULL')
+  }
+  const [indexes] = await connection.query('SHOW INDEX FROM stores')
+  if (!indexes.some(index => index.Column_name === 'directory_key' && index.Non_unique === 0)) {
+    await connection.query('ALTER TABLE stores ADD UNIQUE INDEX directory_key (directory_key)')
   }
 
   console.log('Creating ratings table...')
