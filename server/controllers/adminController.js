@@ -372,7 +372,7 @@ export const getAdminRatings = async (req, res) => {
         r.rating,
         r.created_at,
         r.updated_at,
-        MIN(s.id) AS store_id,
+        s.id AS store_id,
         s.name AS store_name,
         u.id AS user_id,
         u.name AS user_name,
