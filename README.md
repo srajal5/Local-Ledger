@@ -1,6 +1,10 @@
 # Local Ledger
 
-Local Ledger is a Pune store-rating app built with React, Express and MySQL 8. The public guide covers 20 branches in Baner and Hinjewadi. Customers use one account to rate stores, and the same sign-in routes administrators and store owners to their dashboards.
+[Live application](https://store-rating-jet.vercel.app/)
+
+Local Ledger is a deployed Pune store-rating application built with React, Express and a MySQL-compatible database. The curated guide covers 20 real branches around Baner and Hinjewadi, alongside stores published by registered owners. Customers submit their own ratings, while administrators and owners use dedicated workspaces through one login system.
+
+The website runs on Vercel with persistent TiDB Cloud storage, so it continues working when the developer's laptop is off. Real branch data, source links and attributed published rating snapshots support practical local discovery. This is not a continuously synchronized third-party review feed, and demo owner accounts do not establish affiliation with the listed businesses.
 
 ## Run the project
 
@@ -23,7 +27,19 @@ npm.cmd start
 
 Open [http://localhost:5000](http://localhost:5000). For frontend development, run `npm.cmd run server:dev` and `npm.cmd run client:dev` in separate terminals, then open [http://localhost:5173](http://localhost:5173).
 
-## Demo accounts
+## Live demo access
+
+Open the live site, choose **Sign in**, and select the account's assigned role.
+
+| Role | Login email | Password access |
+| --- | --- | --- |
+| System Administrator | `admin@example.test` | Project owner's private credential file |
+| Store Owner | `owner@example.test` | Project owner's private credential file |
+| Normal User | Register your own email through **Join Local Ledger** | Password chosen during signup |
+
+The project owner's existing `.local/cloud-accounts.txt` and `.local/cloud-accounts.json` contain the live demo passwords and are excluded from Git. Ask the project owner for reviewer credentials. Database and hosting credentials are never required to use the website. The demo owner manages Pagdandi; newly registered owners begin without a store.
+
+## Local demo accounts
 
 Run `npm.cmd run db:seed -- --local-demo` against a local development database to create a demo administrator and owner. The command prints generated credentials when it first creates each account. Customers can sign up in the app.
 
@@ -33,13 +49,81 @@ Account names allow 1–60 characters for customers and administrators. Store ow
 
 ## What each role can do
 
-| Role | Capabilities |
-| --- | --- |
-| Administrator | View totals, create users and stores, search and sort listings, inspect user details and owner ratings, assign unclaimed stores when creating owners, change password |
-| Customer | Register, search stores by name or address, see the app average and personal rating, submit or modify a 1–5 rating, change password |
-| Store owner | Switch between assigned stores, see app ratings and their distribution, filter and sort the customer list, change password |
+### System Administrator
 
-MySQL enforces one rating per customer and store. The API verifies the current account role for protected requests. Existing store records survive an owner account deletion and become unassigned.
+- View totals for users, stores and submitted platform ratings, with user counts by role.
+- Create normal users, administrators and owners with name, email, address and password. Assign an unclaimed store when creating an owner.
+- Search/filter users by name, email, address and role; sort columns and paginate listings.
+- Inspect user details, including store information and average platform ratings for owners.
+- Create stores and view name, email, address and average rating; search/filter/sort the store listing.
+- View account details, change password and sign out.
+- Management APIs additionally allow updating/deleting users and stores and deleting ratings. Administrator self-deletion is blocked. Removing an owner preserves their stores as unassigned; removing a store removes its ratings and uploaded photos.
+
+### Normal User
+
+- Register with a short name such as Srajal or A; sign in using **Normal User**.
+- Browse all registered stores, search by name/address and sort results.
+- See photos, store address, overall Local Ledger average, rating count and their own score.
+- Submit an integer rating from 1 to 5 or modify an existing rating. The database enforces one rating per customer/store pair.
+- Open store details and photo galleries, view account details, change password and sign out.
+- Cannot publish stores, manage store photos or access administrator/owner endpoints.
+
+### Store Owner
+
+- Register using **Store Owner**, then open the owner workspace.
+- Choose **List your store** to publish name, email and address directly without administrator approval. The server assigns ownership to the logged-in owner.
+- New stores appear in the landing directory and customer/admin listings. They receive a **New** badge and default featured placement for seven days. Explicit name/rating sorts remain available.
+- Switch between owned stores; inspect average rating, total ratings, star distribution and customers who rated the selected store. Filter and sort customer ratings.
+- Choose **Edit store** to change name, email and address. Editing preserves the listing's original creation date.
+- Upload up to five JPEG/PNG/WebP photos, each up to 3 MB and 40 megapixels. Uploads save immediately and independently of the text form's **Save changes** action.
+- Photos are resized to fit 1400 × 1400, converted to WebP and stored in the hosted database. The first photo is the landing/customer card cover; removing it promotes the next photo. Store details show a gallery.
+- Edit only owned stores/photos, view account details, change password and sign out. Owners cannot submit customer ratings or access administrator management.
+
+### Validation
+
+| Field | Rule |
+| --- | --- |
+| Normal-user and administrator names | 1–60 characters after trimming |
+| Store-owner names | 20–60 characters after trimming |
+| New or changed store names | 20–60 characters; unchanged sourced names remain valid |
+| Address | Required, 1–400 characters after trimming |
+| Email | Standard valid email format; unique within the relevant account/store table |
+| Password | 8–16 characters, uppercase letter and special character required |
+| Rating | Integer 1–5 |
+
+The name rules reflect the requested role-specific customization of the original challenge. Public signup creates only normal users or owners. The login dropdown checks the existing account role and never grants a different role. API authorization checks the current account; passwords are hashed with bcrypt.
+
+## Public browsing and appearance
+
+Visitors can search, filter by neighbourhood/category/published score, sort results and compare two stores. Store panels link to sources, directions and photo galleries. The footer includes neighbourhood shortcuts, ratings/role explanations, back-to-top navigation and a remembered light/dark/system appearance preference.
+
+## Deployment
+
+Vercel serves the React build and Express API from one project using `vercel.json` and `api/index.js`. TiDB Cloud Starter provides persistent MySQL-compatible storage. Set production database variables from `.env.example`, `DB_SSL=true`, `JWT_SECRET` and `NODE_ENV=production` in Vercel. Configure `ALLOWED_ORIGINS` for a separate frontend origin if needed. Keep database passwords and JWT secrets outside Git.
+
+Initialize the intended database before deploying schema changes and seed the directory. Uploaded photos live in `store_photos`, not Vercel's temporary filesystem. `/api/health` checks the API; `/api/health/db` checks the database connection.
+
+## Project structure
+
+- `client/src`: React pages, role dashboards, shared components, theme and API services.
+- `server/controllers`, `server/routes`, `server/middleware`: backend workflows and access control.
+- `server/init_db.js`, `server/seed.js`: schema and curated directory registration.
+- `shared/pune-stores.json`: real branch information, scores and source/attribution links.
+- `client/public/stores`: bundled branch photos.
+- `scripts/verify_api.py`: repeatable API regression checks and temporary-record cleanup.
+
+## Verification
+
+The live regression run on **2026-12-31 passed 201 functional checks**, covering all three roles, short-name signup, password changes, access restrictions, user management, owner publishing/editing, multi-store selection, search/filter/sort, rating replacement and averages, photo validation, concurrent upload limits and cover promotion. Temporary accounts, stores, ratings and photos were removed. The production frontend build passed.
+
+To repeat against an intended test deployment, install Python's `requests` package and set `TEST_BASE_URL`, `TEST_ADMIN_EMAIL` and `TEST_ADMIN_PASSWORD` in your shell. Then run:
+
+```powershell
+python scripts/verify_api.py
+npm.cmd run build
+```
+
+The script requires an administrator and creates temporary data, which it removes in a `finally` block. See [verification notes](docs/VERIFICATION.md) for tested scope and operational limits.
 
 ## Directory sources
 
