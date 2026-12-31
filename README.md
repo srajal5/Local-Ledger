@@ -27,9 +27,9 @@ Open [http://localhost:5000](http://localhost:5000). For frontend development, r
 
 Run `npm.cmd run db:seed -- --local-demo` against a local development database to create a demo administrator and owner. The command prints generated credentials when it first creates each account. Customers can sign up in the app.
 
-For a regular deployment, create the first account through signup and have a database administrator promote that account to `ADMIN`. Sign in with that account, open **Users → Add User**, choose the role and enter the new account's details. When creating a store owner, select an unassigned store in **Assigned Store**. Sign out and use the new account's email and password to open its workspace. Public registration always creates a customer account.
+For a regular deployment, create the first account through signup and have a database administrator promote that account to `ADMIN`. Sign in with that account, open **Users → Add User**, choose the role and enter the new account's details. When creating a store owner, select an unassigned store in **Assigned Store**. Sign out and use the new account's email and password to open its workspace. Public registration creates a customer or unassigned store owner according to the selected role.
 
-Account names allow 1–60 characters for customers and administrators. Store owners require 20–60 characters. Choose the assigned role at sign-in. Public signup creates a customer account.
+Account names allow 1–60 characters for customers and administrators. Store owners require 20–60 characters. Choose the assigned role at sign-in. Public signup offers Normal User and Store Owner. New owners start with no assigned store. Administrators assign stores through store management. Administrator accounts are created by an existing administrator.
 
 ## What each role can do
 

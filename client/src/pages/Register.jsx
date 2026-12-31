@@ -7,6 +7,7 @@ import Alert from '../components/common/Alert'
 export const Register = ({ onSwitchToLogin, onSuccess }) => {
   const { register } = useAuth()
   const [formData, setFormData] = useState({
+    role: 'USER',
     name: '',
     email: '',
     password: '',
@@ -20,10 +21,10 @@ export const Register = ({ onSwitchToLogin, onSuccess }) => {
   const handleChange = (e) => {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }))
-    }
+    setErrors(prev => ({ ...prev, [name]: '', ...(name === 'role' && { name: '' }) }))
   }
+
+  const minimumNameLength = formData.role === 'STORE_OWNER' ? 20 : 1
 
   // Live password complexity checks
   const passLength = formData.password.length >= 8 && formData.password.length <= 16
@@ -34,9 +35,9 @@ export const Register = ({ onSwitchToLogin, onSuccess }) => {
     const newErrors = {}
 
     if (!formData.name.trim()) {
-      newErrors.name = 'Full name is required (1 to 60 characters)'
-    } else if (formData.name.trim().length < 1 || formData.name.trim().length > 60) {
-      newErrors.name = 'Name must be between 1 and 60 characters long'
+      newErrors.name = 'Your name is required'
+    } else if (formData.name.trim().length < minimumNameLength || formData.name.trim().length > 60) {
+      newErrors.name = `Name must be between ${minimumNameLength} and 60 characters long`
     }
 
     if (!formData.email.trim()) {
@@ -98,8 +99,17 @@ export const Register = ({ onSwitchToLogin, onSuccess }) => {
       {successMsg && <Alert type="success" message={successMsg} />}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <div>
+          <label htmlFor="register-role" className="block text-xs font-semibold mb-1">Register as</label>
+          <select id="register-role" name="role" value={formData.role} onChange={handleChange}
+            className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-sm">
+            <option value="USER">Normal User</option>
+            <option value="STORE_OWNER">Store Owner</option>
+          </select>
+          {formData.role === 'STORE_OWNER' && <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">An administrator will assign your store after registration.</p>}
+        </div>
         <Input
-          label="Your name"
+          label={formData.role === 'STORE_OWNER' ? 'Full name (20–60 characters)' : 'Your name'}
           id="register-name"
           name="name"
           type="text"
@@ -108,7 +118,7 @@ export const Register = ({ onSwitchToLogin, onSuccess }) => {
           placeholder="e.g. Srajal"
           required
           autoComplete="name"
-          minLength={1}
+          minLength={minimumNameLength}
           maxLength={60}
           error={errors.name}
         />

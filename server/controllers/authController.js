@@ -25,11 +25,11 @@ const validateEmail = (email) => {
 
 /**
  * POST /api/auth/register
- * Register a new normal user ('USER')
+ * Register a normal user or an unassigned store owner
  */
 export const register = async (req, res) => {
   try {
-    const { name, email, password, address } = req.body
+    const { name, email, password, address, role = 'USER' } = req.body
 
     // Field presence and type check
     if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
@@ -39,12 +39,15 @@ export const register = async (req, res) => {
       })
     }
 
-    // Normal user names may contain 1 to 60 characters
+    if (!['USER', 'STORE_OWNER'].includes(role)) {
+      return res.status(400).json({ success: false, message: 'Choose Normal User or Store Owner to register.' })
+    }
+    const minimumNameLength = role === 'STORE_OWNER' ? 20 : 1
     const trimmedName = name.trim()
-    if (trimmedName.length < 1 || trimmedName.length > 60) {
+    if (trimmedName.length < minimumNameLength || trimmedName.length > 60) {
       return res.status(400).json({
         success: false,
-        message: 'Name must be between 1 and 60 characters long.',
+        message: `Name must be between ${minimumNameLength} and 60 characters long.`,
       })
     }
 
@@ -98,8 +101,7 @@ export const register = async (req, res) => {
     const saltRounds = 10
     const hashedPassword = await bcrypt.hash(password, saltRounds)
 
-    // Default role is USER
-    const userRole = 'USER'
+    const userRole = role
 
     // Insert user into database
     const [result] = await pool.query(
