@@ -161,7 +161,7 @@ export default function Landing({ onNavigate, directoryVisit }) {
     <Modal isOpen={!!selected} onClose={() => setSelectedKey(null)} title={selected?.name}>
       {selected && <div className="store-detail">
         <StorePhotoGallery store={selected} />
-        {(selected.photoUrl || selected.website) && <a className="photo-credit" href={selected.photoUrl || selected.website} target="_blank" rel="noreferrer">{selected.photoCredit ? `Photo by ${selected.photoCredit}` : 'Open branch photo gallery'} ↗</a>}
+        {selected.cover_photo_id ? <p className="photo-credit">Photos uploaded by the store owner</p> : (selected.photoUrl || selected.website) && <a className="photo-credit" href={selected.photoUrl || selected.website} target="_blank" rel="noreferrer">{selected.photoCredit ? `Photo by ${selected.photoCredit}` : 'Open branch photo gallery'} ↗</a>}
         <p>{selected.address}</p>
         <p><strong>Local Ledger rating</strong><br />{localScore(selected, lookupFailed)}</p>
         {selected.source && <p><a className="ledger-link" href={selected.source} target="_blank" rel="noreferrer">{selected.score.toFixed(1)} / 5 from {selected.count} ratings on {selected.publisher} ↗</a>
