@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { getAdminStores, createAdminStore, getAdminUsers } from '../../services/adminService'
+import NewStoreBadge from '../../components/NewStoreBadge'
 import StorePhoto from '../../components/StorePhoto'
 import Alert from '../../components/common/Alert'
 import Loading from '../../components/Loading'
@@ -14,7 +15,7 @@ export const Stores = () => {
 
   const [search, setSearch] = useState('')
   const [searchField, setSearchField] = useState('search')
-  const [sortBy, setSortBy] = useState('created_at')
+  const [sortBy, setSortBy] = useState('featured')
   const [sortOrder, setSortOrder] = useState('DESC')
   const [page, setPage] = useState(1)
   const [limit] = useState(10)
@@ -195,7 +196,8 @@ export const Stores = () => {
             }}
             className="px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-indigo-600 cursor-pointer"
           >
-            <option value="created_at-DESC">Newest First</option>
+            <option value="featured-DESC">Featured &amp; new stores</option>
+              <option value="created_at-DESC">Newest First</option>
             <option value="name-ASC">Name (A-Z)</option>
             <option value="name-DESC">Name (Z-A)</option>
             <option value="email-ASC">Email (A-Z)</option>
@@ -251,7 +253,7 @@ export const Stores = () => {
                         <div className="w-7 h-7 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900 flex items-center justify-center text-xs font-bold shrink-0">
                           {s.directory_key ? <StorePhoto store={s} className="portal-thumbnail" /> : s.name.charAt(0).toUpperCase()}
                         </div>
-                        <span className="truncate max-w-[180px]">{s.name}</span>
+                        <span className="truncate max-w-[180px]">{s.name} <NewStoreBadge store={s} /></span>
                       </td>
                       <td className="py-3 px-4 text-slate-600 dark:text-slate-300">{s.email || '—'}</td>
                       <td className="py-3 px-4 text-slate-500 dark:text-slate-400 max-w-xs truncate">{s.address}</td>

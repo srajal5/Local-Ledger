@@ -36,7 +36,7 @@ export default function SiteFooter({ onExplore, onArea, onAccount, accountLabel 
       {guide === 'roles' ? <div className="footer-guide">
         <p>Choose your assigned role in the sign-in form, then enter your email and password. Your account opens its own workspace.</p>
         <dl><dt>Customer</dt><dd>Choose “Join Local Ledger” to register. Open Explore Stores to rate a shop or change a previous rating.</dd>
-          <dt>Store owner</dt><dd>Choose Store Owner at signup, then ask a platform administrator to assign your branch. Sign in to see the customers and ratings for your assigned store.</dd>
+          <dt>Store owner</dt><dd>Choose Store Owner at signup. In your dashboard, select List your store to publish a listing and track its customer ratings.</dd>
           <dt>Administrator</dt><dd>Sign in with an administrator account. Under Users, choose Add User to create a customer, store owner or another administrator.</dd></dl>
       </div> : <div className="footer-guide"><dl>
         <dt>Published scores</dt><dd>Listings link to the publisher and show how many ratings make up each score. Delivery, voucher and in-store experiences can differ.</dd>

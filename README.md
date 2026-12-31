@@ -29,7 +29,7 @@ Run `npm.cmd run db:seed -- --local-demo` against a local development database t
 
 For a regular deployment, create the first account through signup and have a database administrator promote that account to `ADMIN`. Sign in with that account, open **Users → Add User**, choose the role and enter the new account's details. When creating a store owner, select an unassigned store in **Assigned Store**. Sign out and use the new account's email and password to open its workspace. Public registration creates a customer or unassigned store owner according to the selected role.
 
-Account names allow 1–60 characters for customers and administrators. Store owners require 20–60 characters. Choose the assigned role at sign-in. Public signup offers Normal User and Store Owner. New owners start with no assigned store. Administrators assign stores through store management. Administrator accounts are created by an existing administrator.
+Account names allow 1–60 characters for customers and administrators. Store owners require 20–60 characters. Choose the assigned role at sign-in. Public signup offers Normal User and Store Owner. New owners can publish their stores directly from the owner dashboard. Stores appear in the public directory and customer and administrator listings immediately. New listings carry a New badge and are featured for seven days. Explicit name and rating sorts remain available. Administrator accounts are created by an existing administrator.
 
 ## What each role can do
 

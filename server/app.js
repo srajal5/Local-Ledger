@@ -64,11 +64,11 @@ app.use('/api/owner', ownerRoutes)
 // Public directory exposes only fields needed by the guide.
 app.get('/api/directory', async (req, res) => {
   const [stores] = await pool.query(`
-    SELECT s.id, s.directory_key, s.name, s.address,
+    SELECT s.id, s.directory_key, s.name, s.address, s.created_at,
+           (s.directory_key IS NULL AND s.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)) AS is_new,
            ROUND(AVG(r.rating), 1) AS average_rating, COUNT(r.id) AS total_ratings
     FROM stores s LEFT JOIN ratings r ON r.store_id = s.id
-    WHERE s.directory_key IS NOT NULL
-    GROUP BY s.id ORDER BY s.id
+    GROUP BY s.id ORDER BY is_new DESC, s.created_at DESC, s.id DESC
   `)
   res.json({ success: true, stores })
 })

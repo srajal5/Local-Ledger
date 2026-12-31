@@ -23,7 +23,7 @@ export default function StoreComparison({ stores, open, onClose, onRemove, onOpe
         <thead><tr><td></td>{stores.map(store => <th scope="col" key={store.key}>{store.name}</th>)}</tr></thead>
         <tbody>
           <tr><th scope="row">Address</th>{stores.map(store => <td key={store.key}>{store.address}</td>)}</tr>
-          <tr><th scope="row">Published score</th>{stores.map(store => <td key={store.key}><strong>{store.score.toFixed(1)} / 5</strong><br />{store.count} ratings<br /><a href={store.source} target="_blank" rel="noreferrer">{store.publisher} ↗</a></td>)}</tr>
+          <tr><th scope="row">Published score</th>{stores.map(store => <td key={store.key}>{store.source ? <><strong>{store.score.toFixed(1)} / 5</strong><br />{store.count} ratings<br /><a href={store.source} target="_blank" rel="noreferrer">{store.publisher} ↗</a></> : 'No external score'}</td>)}</tr>
           <tr><th scope="row">Local Ledger</th>{stores.map(store => <td key={store.key}>{localScore(store, lookupFailed)}</td>)}</tr>
         </tbody>
       </table>

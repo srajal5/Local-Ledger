@@ -106,7 +106,7 @@ export const Register = ({ onSwitchToLogin, onSuccess }) => {
             <option value="USER">Normal User</option>
             <option value="STORE_OWNER">Store Owner</option>
           </select>
-          {formData.role === 'STORE_OWNER' && <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">An administrator will assign your store after registration.</p>}
+          {formData.role === 'STORE_OWNER' && <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">After registration, choose “List your store” to publish your first listing.</p>}
         </div>
         <Input
           label={formData.role === 'STORE_OWNER' ? 'Full name (20–60 characters)' : 'Your name'}

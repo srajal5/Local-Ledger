@@ -321,3 +321,14 @@
   .compare-table thead th { font-size: 17px; }
   .compare-table { font-size: 13px; }
 }
+
+.new-store-badge {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: var(--ledger-highlight);
+  color: var(--ledger-green);
+  border: 1px solid var(--ledger-line);
+  font: 700 11px/1.2 "DM Sans", system-ui, sans-serif;
+}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { getStores, getStoreById } from '../../services/storeService'
 import { submitRating } from '../../services/ratingService'
+import NewStoreBadge from '../../components/NewStoreBadge'
 import StorePhoto, { storeDetails } from '../../components/StorePhoto'
 import PortalBanner from '../../components/PortalBanner'
 import Alert from '../../components/common/Alert'
@@ -36,8 +37,8 @@ export const UserStores = ({ initialStore, onInitialStoreOpened }) => {
   const [error, setError] = useState('')
 
   const [search, setSearch] = useState('')
-  const [sortBy, setSortBy] = useState('name')
-  const [sortOrder, setSortOrder] = useState('ASC')
+  const [sortBy, setSortBy] = useState('featured')
+  const [sortOrder, setSortOrder] = useState('DESC')
   const [page, setPage] = useState(1)
   const [limit] = useState(9)
   const [pagination, setPagination] = useState({ total: 0, totalPages: 1 })
@@ -164,7 +165,8 @@ export const UserStores = ({ initialStore, onInitialStoreOpened }) => {
             }}
             className="w-full sm:w-auto px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-indigo-600 cursor-pointer"
           >
-            <option value="name-ASC">Name (A-Z)</option>
+            <option value="featured-DESC">Featured &amp; new stores</option>
+              <option value="name-ASC">Name (A-Z)</option>
             <option value="name-DESC">Name (Z-A)</option>
             <option value="average_rating-DESC">Highest Rating</option>
             <option value="average_rating-ASC">Lowest Rating</option>
@@ -209,7 +211,7 @@ export const UserStores = ({ initialStore, onInitialStoreOpened }) => {
                       </div>
                       <div className="min-w-0">
                         <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 line-clamp-1 leading-snug">
-                          {s.name}
+                          {s.name} <NewStoreBadge store={s} />
                         </h3>
                         <span className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded border mt-0.5 ${category.color}`}>
                           {details?.category || category.label}

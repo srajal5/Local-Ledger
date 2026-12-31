@@ -175,7 +175,7 @@ export const getAdminStores = async (req, res) => {
       email,
       address,
       owner_id,
-      sortBy = 'created_at',
+      sortBy = 'featured',
       sortOrder = 'DESC',
       page = 1,
       limit = 10,
@@ -186,6 +186,7 @@ export const getAdminStores = async (req, res) => {
     const offset = (pageNum - 1) * limitNum
 
     const allowedSortMap = {
+      featured: 'is_new DESC, s.created_at',
       id: 's.id',
       name: 's.name',
       email: 's.email',
@@ -251,6 +252,7 @@ export const getAdminStores = async (req, res) => {
         s.directory_key,
         s.owner_id,
         s.created_at,
+        (s.directory_key IS NULL AND s.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)) AS is_new,
         s.updated_at,
         u.name AS owner_name,
         u.email AS owner_email,
@@ -261,7 +263,7 @@ export const getAdminStores = async (req, res) => {
       LEFT JOIN ratings r ON s.id = r.store_id
       ${whereSQL}
       GROUP BY s.id, u.id
-      ORDER BY ${safeSortBy} ${safeSortOrder}
+      ORDER BY ${safeSortBy} ${safeSortOrder}, s.id DESC
       LIMIT ? OFFSET ?
     `
 

@@ -3,7 +3,7 @@ import pool from '../config/db.js'
 const validateEmail = (email) => {
   if (typeof email !== 'string') return false
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return emailRegex.test(email)
+  return email.length <= 255 && emailRegex.test(email)
 }
 
 export const getStores = async (req, res) => {
@@ -14,7 +14,7 @@ export const getStores = async (req, res) => {
       email,
       address,
       owner_id,
-      sortBy = 'created_at',
+      sortBy = 'featured',
       sortOrder = 'DESC',
       page = 1,
       limit = 10,
@@ -25,6 +25,7 @@ export const getStores = async (req, res) => {
     const offset = (pageNum - 1) * limitNum
 
     const allowedSortMap = {
+      featured: 'is_new DESC, s.created_at',
       id: 's.id',
       name: 's.name',
       email: 's.email',
@@ -94,6 +95,7 @@ export const getStores = async (req, res) => {
         s.address,
         s.owner_id,
         s.created_at,
+        (s.directory_key IS NULL AND s.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)) AS is_new,
         s.updated_at,
         u.name AS owner_name,
         u.email AS owner_email,
@@ -106,7 +108,7 @@ export const getStores = async (req, res) => {
       LEFT JOIN ratings r ON s.id = r.store_id
       ${whereSQL}
       GROUP BY s.id, u.id
-      ORDER BY ${safeSortBy} ${safeSortOrder}, s.id
+      ORDER BY ${safeSortBy} ${safeSortOrder}, s.id DESC
       LIMIT ? OFFSET ?
     `
 
@@ -151,6 +153,7 @@ export const getStoreById = async (req, res) => {
         s.address,
         s.owner_id,
         s.created_at,
+        (s.directory_key IS NULL AND s.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)) AS is_new,
         s.updated_at,
         u.name AS owner_name,
         u.email AS owner_email,
@@ -222,9 +225,9 @@ export const createStore = async (req, res) => {
       })
     }
 
-    let parsedOwnerId = null
+    let parsedOwnerId = req.user.role === 'STORE_OWNER' ? req.user.id : null
     let ownerName = null
-    if (owner_id !== undefined && owner_id !== null && owner_id !== '') {
+    if (req.user.role === 'ADMIN' && owner_id !== undefined && owner_id !== null && owner_id !== '') {
       parsedOwnerId = parseInt(owner_id, 10)
       if (isNaN(parsedOwnerId)) {
         return res.status(400).json({
@@ -281,6 +284,7 @@ export const createStore = async (req, res) => {
       },
     })
   } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') return res.status(409).json({ success: false, message: 'A store with this email address already exists.' })
     console.error('Create store error:', error)
     res.status(500).json({
       success: false,
@@ -429,6 +433,7 @@ export const updateStore = async (req, res) => {
         s.address,
         s.owner_id,
         s.created_at,
+        (s.directory_key IS NULL AND s.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)) AS is_new,
         s.updated_at,
         u.name AS owner_name,
         u.email AS owner_email,

@@ -50,3 +50,14 @@ export const getStoreById = async (id) => {
   }
   return data.store
 }
+
+export const createStore = async (store) => {
+  const response = await fetch(`${API_BASE}/stores`, {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify(store),
+  })
+  const data = await response.json()
+  if (!response.ok || !data.success) throw new Error(data.message || 'Failed to publish store')
+  return data.store
+}

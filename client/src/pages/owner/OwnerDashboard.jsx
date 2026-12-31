@@ -5,8 +5,12 @@ import PortalBanner from '../../components/PortalBanner'
 import Alert from '../../components/common/Alert'
 import Loading from '../../components/Loading'
 import StarRating from '../../components/StarRating'
+import OwnerStoreForm from '../../components/OwnerStoreForm'
+import NewStoreBadge from '../../components/NewStoreBadge'
 
 export const OwnerDashboard = () => {
+  const [createOpen, setCreateOpen] = useState(false)
+  const [published, setPublished] = useState('')
   const [storeId, setStoreId] = useState('')
   const [dashboardData, setDashboardData] = useState(null)
   const [ratings, setRatings] = useState([])
@@ -78,7 +82,8 @@ export const OwnerDashboard = () => {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      <PortalBanner title="Store Owner Dashboard" eyebrow="Store owner" description={store?.name || "See customer feedback for your assigned stores."} photo={store?.directory_key ? <StorePhoto store={store} className="portal-banner-image" eager /> : null}>
+      <PortalBanner title="Store Owner Dashboard" eyebrow="Store owner" description={store?.name || "List your store and see customer feedback."} photo={store?.directory_key ? <StorePhoto store={store} className="portal-banner-image" eager /> : null}>
+        <button className="portal-action" onClick={() => setCreateOpen(true)}>List your store</button>
         <button
           onClick={fetchDashboardData}
           className="portal-action"
@@ -90,6 +95,14 @@ export const OwnerDashboard = () => {
         </button>
       </PortalBanner>
 
+      <OwnerStoreForm open={createOpen} onClose={() => setCreateOpen(false)} onCreated={created => {
+        setCreateOpen(false)
+        setPublished(`${created.name} is now listed in the directory.`)
+        if (String(created.id) === String(storeId)) fetchDashboardData()
+        else setStoreId(String(created.id))
+        setPage(1)
+      }} />
+      {published && <Alert type="success" message={published} onClose={() => setPublished('')} />}
       {error && <Alert type="error" message={error} onClose={() => setError('')} />}
 
       {dashboardData?.stores?.length > 1 && <label className="flex items-center gap-2">
@@ -110,7 +123,7 @@ export const OwnerDashboard = () => {
                   {store.name.charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white truncate">{store.name}</h2>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white truncate">{store.name} <NewStoreBadge store={store} /></h2>
                   <p className="text-xs text-slate-500 truncate">{store.email}</p>
                 </div>
               </div>
@@ -193,7 +206,7 @@ export const OwnerDashboard = () => {
         </div>
       ) : (
         <div className="p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-center">
-          <p className="text-slate-700 dark:text-slate-300 font-medium">No store assigned to your owner account yet.</p>
+          <p className="text-slate-700 dark:text-slate-300 font-medium">Your store is ready to be listed. Choose “List your store” to publish it.</p>
         </div>
       )}
 

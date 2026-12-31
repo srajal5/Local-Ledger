@@ -15,8 +15,8 @@ const router = express.Router()
 router.get('/', authenticateToken, getStores)
 router.get('/:id', authenticateToken, getStoreById)
 
-// Admin-only store creation and deletion
-router.post('/', authenticateToken, requireRole('ADMIN'), createStore)
+// Administrators and store owners can publish stores.
+router.post('/', authenticateToken, requireRole('ADMIN', 'STORE_OWNER'), createStore)
 router.delete('/:id', authenticateToken, requireRole('ADMIN'), deleteStore)
 
 // Admin or assigned Store Owner update endpoint
