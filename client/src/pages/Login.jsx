@@ -7,6 +7,7 @@ import Alert from '../components/common/Alert'
 export const Login = ({ onSwitchToRegister, onSuccess }) => {
   const { login } = useAuth()
   const [formData, setFormData] = useState({
+    role: 'USER',
     email: '',
     password: '',
   })
@@ -48,7 +49,7 @@ export const Login = ({ onSwitchToRegister, onSuccess }) => {
 
     setLoading(true)
     try {
-      const res = await login(formData.email, formData.password)
+      const res = await login(formData.email, formData.password, formData.role)
       setSuccessMsg('Login successful! Redirecting...')
       if (onSuccess) {
         onSuccess(res.user)
@@ -73,6 +74,15 @@ export const Login = ({ onSwitchToRegister, onSuccess }) => {
         {successMsg && <Alert type="success" message={successMsg} />}
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <div>
+            <label htmlFor="login-role" className="block text-xs font-semibold mb-1">Sign in as</label>
+            <select id="login-role" name="role" value={formData.role} onChange={handleChange}
+              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-sm">
+              <option value="USER">Normal User</option>
+              <option value="ADMIN">System Administrator</option>
+              <option value="STORE_OWNER">Store Owner</option>
+            </select>
+          </div>
           <Input
             label="Email Address"
             id="login-email"

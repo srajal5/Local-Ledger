@@ -190,10 +190,11 @@ export const createUser = async (req, res) => {
     }
 
     const trimmedName = name.trim()
-    if (trimmedName.length < 20 || trimmedName.length > 60) {
+    const minimumNameLength = typeof role === 'string' && role.trim().toUpperCase() === 'STORE_OWNER' ? 20 : 1
+    if (trimmedName.length < minimumNameLength || trimmedName.length > 60) {
       return res.status(400).json({
         success: false,
-        message: 'Name must be between 20 and 60 characters long.',
+        message: `Name must be between ${minimumNameLength} and 60 characters long.`,
       })
     }
 
@@ -316,7 +317,7 @@ export const updateUser = async (req, res) => {
     }
 
     // Fetch target user
-    const [existing] = await pool.query('SELECT id, role, password FROM users WHERE id = ?', [targetUserId])
+    const [existing] = await pool.query('SELECT id, name, role, password FROM users WHERE id = ?', [targetUserId])
     if (existing.length === 0) {
       return res.status(404).json({
         success: false,
@@ -329,14 +330,13 @@ export const updateUser = async (req, res) => {
     let updateFields = []
     let queryParams = []
 
-    // Name update
+    const nextRole = role === undefined ? existing[0].role : (typeof role === 'string' ? role.trim().toUpperCase() : '')
+    const nextName = name === undefined ? existing[0].name : name
+    const minimumNameLength = nextRole === 'STORE_OWNER' ? 20 : 1
+    if (typeof nextName !== 'string' || nextName.trim().length < minimumNameLength || nextName.trim().length > 60) {
+      return res.status(400).json({ success: false, message: `Name must be between ${minimumNameLength} and 60 characters long.` })
+    }
     if (name !== undefined) {
-      if (typeof name !== 'string' || name.trim().length < 20 || name.trim().length > 60) {
-        return res.status(400).json({
-          success: false,
-          message: 'Name must be between 20 and 60 characters long.',
-        })
-      }
       updateFields.push('name = ?')
       queryParams.push(name.trim())
     }

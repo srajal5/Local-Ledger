@@ -32,10 +32,10 @@ export const AuthProvider = ({ children }) => {
     initAuth()
   }, [])
 
-  const login = async (email, password) => {
+  const login = async (email, password, role) => {
     setError(null)
     try {
-      const data = await apiLogin(email, password)
+      const data = await apiLogin(email, password, role)
       setUser(data.user)
       return data
     } catch (err) {

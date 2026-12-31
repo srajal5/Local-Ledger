@@ -88,8 +88,8 @@ export const Users = () => {
   }
 
   const validateForm = () => {
-    if (!formData.name || formData.name.trim().length < 20 || formData.name.trim().length > 60) {
-      return 'Name must be between 20 and 60 characters long.'
+    if (!formData.name || formData.name.trim().length < (formData.role === 'STORE_OWNER' ? 20 : 1) || formData.name.trim().length > 60) {
+      return `Name must be between ${formData.role === 'STORE_OWNER' ? 20 : 1} and 60 characters long.`
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!formData.email || !emailRegex.test(formData.email.trim())) {
@@ -379,7 +379,7 @@ export const Users = () => {
         <form onSubmit={handleCreateUser} className="space-y-3.5 pt-1">
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Full Name <span className="text-slate-400 font-normal">(20–60 characters)</span> *
+              Full Name <span className="text-slate-400 font-normal">(2–60 characters)</span> *
             </label>
             <input
               type="text"
@@ -389,7 +389,7 @@ export const Users = () => {
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               placeholder="e.g. Jonathan Alexander Smith"
               required
-              minLength={20}
+              minLength={formData.role === 'STORE_OWNER' ? 20 : 1}
               maxLength={60}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100 text-xs focus:outline-none focus:border-indigo-600 focus:bg-white dark:focus:bg-slate-900"
             />

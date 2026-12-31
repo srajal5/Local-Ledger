@@ -10,13 +10,13 @@ export const removeToken = () => localStorage.removeItem(TOKEN_KEY)
  * @param {string} email
  * @param {string} password
  */
-export const login = async (email, password) => {
+export const login = async (email, password, role) => {
   const response = await fetch(`${API_BASE}/auth/login`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, role }),
   })
 
   const data = await response.json()

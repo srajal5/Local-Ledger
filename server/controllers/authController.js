@@ -39,12 +39,12 @@ export const register = async (req, res) => {
       })
     }
 
-    // Name length validation (20 to 60 characters)
+    // Normal user names may contain 1 to 60 characters
     const trimmedName = name.trim()
-    if (trimmedName.length < 20 || trimmedName.length > 60) {
+    if (trimmedName.length < 1 || trimmedName.length > 60) {
       return res.status(400).json({
         success: false,
-        message: 'Name must be between 20 and 60 characters long.',
+        message: 'Name must be between 1 and 60 characters long.',
       })
     }
 
@@ -150,13 +150,17 @@ export const register = async (req, res) => {
  */
 export const login = async (req, res) => {
   try {
-    const { email, password } = req.body
+    const { email, password, role } = req.body
 
     if (typeof email !== 'string' || typeof password !== 'string') {
       return res.status(400).json({
         success: false,
         message: 'Email and password must be valid strings.',
       })
+    }
+
+    if (role !== undefined && !['USER', 'ADMIN', 'STORE_OWNER'].includes(role)) {
+      return res.status(400).json({ success: false, message: 'Select a valid account role.' })
     }
 
     const cleanEmail = email.trim().toLowerCase()
@@ -183,6 +187,10 @@ export const login = async (req, res) => {
         success: false,
         message: 'Invalid email or password.',
       })
+    }
+
+    if (role !== undefined && role !== user.role) {
+      return res.status(403).json({ success: false, message: 'This account has a different role. Select the role assigned to your account.' })
     }
 
     const jwtSecret = process.env.JWT_SECRET

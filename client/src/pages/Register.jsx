@@ -34,9 +34,9 @@ export const Register = ({ onSwitchToLogin, onSuccess }) => {
     const newErrors = {}
 
     if (!formData.name.trim()) {
-      newErrors.name = 'Full name is required (20 to 60 characters)'
-    } else if (formData.name.trim().length < 20 || formData.name.trim().length > 60) {
-      newErrors.name = 'Name must be between 20 and 60 characters long'
+      newErrors.name = 'Full name is required (1 to 60 characters)'
+    } else if (formData.name.trim().length < 1 || formData.name.trim().length > 60) {
+      newErrors.name = 'Name must be between 1 and 60 characters long'
     }
 
     if (!formData.email.trim()) {
@@ -99,16 +99,16 @@ export const Register = ({ onSwitchToLogin, onSuccess }) => {
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <Input
-          label="Full Name (20–60 characters)"
+          label="Full Name (2–60 characters)"
           id="register-name"
           name="name"
           type="text"
           value={formData.name}
           onChange={handleChange}
-          placeholder="e.g. Jonathan Alexander Smith"
+          placeholder="e.g. Srajal"
           required
           autoComplete="name"
-          minLength={20}
+          minLength={1}
           maxLength={60}
           error={errors.name}
         />
