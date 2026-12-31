@@ -3,10 +3,11 @@ import Modal from './Modal'
 import Input from './common/Input'
 import Button from './common/Button'
 import Alert from './common/Alert'
-import { createStore } from '../services/storeService'
+import StorePhotoManager from './StorePhotoManager'
+import { createStore, updateStore } from '../services/storeService'
 
-export default function OwnerStoreForm({ open, onClose, onCreated }) {
-  const [form, setForm] = useState({ name: '', email: '', address: '' })
+export default function OwnerStoreForm({ open, onClose, onCreated, store, onPhotosChange }) {
+  const [form, setForm] = useState({ name: store?.name || '', email: store?.email || '', address: store?.address || '' })
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -18,7 +19,7 @@ export default function OwnerStoreForm({ open, onClose, onCreated }) {
   async function submit(event) {
     event.preventDefault()
     setError('')
-    if (form.name.trim().length < 20 || form.name.trim().length > 60) {
+    if ((!store || form.name.trim() !== store.name) && (form.name.trim().length < 20 || form.name.trim().length > 60)) {
       setError('Store name must be between 20 and 60 characters long.')
       return
     }
@@ -28,9 +29,10 @@ export default function OwnerStoreForm({ open, onClose, onCreated }) {
     }
     setSaving(true)
     try {
-      const store = await createStore({ name: form.name.trim(), email: form.email.trim(), address: form.address.trim() })
+      const details = { ...(!store || form.name.trim() !== store.name ? { name: form.name.trim() } : {}), email: form.email.trim(), address: form.address.trim() }
+      const saved = store ? await updateStore(store.id, details) : await createStore(details)
       setForm({ name: '', email: '', address: '' })
-      onCreated(store)
+      onCreated(saved)
     } catch (failure) {
       setError(failure.message)
     } finally {
@@ -38,16 +40,17 @@ export default function OwnerStoreForm({ open, onClose, onCreated }) {
     }
   }
 
-  return <Modal isOpen={open} onClose={() => { if (!saving) onClose() }} title="List your store">
+  return <Modal isOpen={open} onClose={() => { if (!saving) onClose() }} title={store ? "Edit store" : "List your store"}>
     <form onSubmit={submit} className="space-y-4">
-      <p className="text-sm">Your store will appear in the directory immediately. New listings are featured for seven days.</p>
+      <p className="text-sm">{store ? "Update the details customers see in the directory." : "Your store will appear immediately. After publishing, choose Edit store to add photos."}</p>
       {error && <Alert type="error" message={error} />}
       <Input id="owner-store-name" label="Store name (20–60 characters)" name="name" value={form.name} onChange={change} minLength={20} maxLength={60} required />
       <Input id="owner-store-email" label="Store email" name="email" type="email" value={form.email} onChange={change} maxLength={255} required />
       <Input id="owner-store-address" label="Store address" name="address" value={form.address} onChange={change} maxLength={400} required />
+      {store && <StorePhotoManager storeId={store.id} onChange={onPhotosChange} />}
       <div className="flex justify-end gap-3">
         <Button variant="secondary" disabled={saving} onClick={onClose} type="button">Cancel</Button>
-        <Button type="submit" loading={saving}>Publish store</Button>
+        <Button type="submit" loading={saving}>{store ? "Save changes" : "Publish store"}</Button>
       </div>
     </form>
   </Modal>

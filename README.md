@@ -56,3 +56,5 @@ Six additional branches include a source check date, a link to the branch photo 
 Visitors can compare two stores across neighbourhoods, filter by published score and sort by rating volume. Owners can select a star row in their dashboard to filter the customer list. The footer links to neighbourhoods, explains account roles and remembers the selected appearance across pages.
 
 The guide takes cues from the search-first browsing and visible rating sources used by review platforms. [Trustpilot](https://www.trustpilot.com/) · [ResellerRatings](https://www.resellerratings.com/) · [MouthShut](https://www.mouthshut.com/index) · [Reviews.io](https://www.reviews.io/) · [Stamped](https://stamped.io/) · [Yotpo](https://www.yotpo.com/)
+
+Store owners can edit their stores and upload up to five JPEG, PNG or WebP photos per store. Files may be up to 3 MB and 40 megapixels. Photos are resized and saved as WebP in the hosted database. The first photo is the cover used in directory cards. Removing the cover promotes the next photo. Store details include a public photo gallery. Run database initialization after pulling this update to create the store_photos table.

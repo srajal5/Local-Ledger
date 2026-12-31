@@ -88,6 +88,17 @@ async function initDB() {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
   `)
 
+  await connection.query(`
+    CREATE TABLE IF NOT EXISTS store_photos (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      store_id INT NOT NULL,
+      image MEDIUMBLOB NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      INDEX store_photo_order (store_id, id),
+      FOREIGN KEY (store_id) REFERENCES stores(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  `)
+
   console.log('Database initialized successfully!')
   await connection.end()
   process.exit(0)

@@ -12,6 +12,7 @@ export const getOwnerDashboard = async (req, res) => {
     // Fetch store owned by this user
     const [stores] = await pool.query(
       `SELECT id, directory_key, name, email, address, created_at, updated_at,
+       (SELECT MIN(p.id) FROM store_photos p WHERE p.store_id = stores.id) AS cover_photo_id,
        (directory_key IS NULL AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)) AS is_new
        FROM stores WHERE owner_id = ? ORDER BY id`,
       [ownerId]

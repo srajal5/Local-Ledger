@@ -250,6 +250,7 @@ export const getAdminStores = async (req, res) => {
         s.email,
         s.address,
         s.directory_key,
+        (SELECT MIN(p.id) FROM store_photos p WHERE p.store_id = s.id) AS cover_photo_id,
         s.owner_id,
         s.created_at,
         (s.directory_key IS NULL AND s.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)) AS is_new,

@@ -9,6 +9,7 @@ import OwnerStoreForm from '../../components/OwnerStoreForm'
 import NewStoreBadge from '../../components/NewStoreBadge'
 
 export const OwnerDashboard = () => {
+  const [editingStore, setEditingStore] = useState(null)
   const [createOpen, setCreateOpen] = useState(false)
   const [published, setPublished] = useState('')
   const [storeId, setStoreId] = useState('')
@@ -82,8 +83,9 @@ export const OwnerDashboard = () => {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      <PortalBanner title="Store Owner Dashboard" eyebrow="Store owner" description={store?.name || "List your store and see customer feedback."} photo={store?.directory_key ? <StorePhoto store={store} className="portal-banner-image" eager /> : null}>
-        <button className="portal-action" onClick={() => setCreateOpen(true)}>List your store</button>
+      <PortalBanner title="Store Owner Dashboard" eyebrow="Store owner" description={store?.name || "List your store and see customer feedback."} photo={store && (store.cover_photo_id || store.directory_key) ? <StorePhoto store={store} className="portal-banner-image" eager /> : null}>
+        <button className="portal-action" onClick={() => { setEditingStore(null); setCreateOpen(true) }}>List your store</button>
+        {store && <button className="portal-action" onClick={() => { setEditingStore(store); setCreateOpen(true) }}>Edit store</button>}
         <button
           onClick={fetchDashboardData}
           className="portal-action"
@@ -95,10 +97,10 @@ export const OwnerDashboard = () => {
         </button>
       </PortalBanner>
 
-      <OwnerStoreForm open={createOpen} onClose={() => setCreateOpen(false)} onCreated={created => {
+      <OwnerStoreForm key={`${editingStore?.id || "new"}-${createOpen}`} store={editingStore} onPhotosChange={fetchDashboardData} open={createOpen} onClose={() => setCreateOpen(false)} onCreated={created => {
         setCreateOpen(false)
-        setPublished(`${created.name} is now listed in the directory.`)
-        if (String(created.id) === String(storeId)) fetchDashboardData()
+        setPublished(editingStore ? "Store details updated." : `${created.name} is now listed in the directory.`)
+        if (String(created.id) === String(storeId) || (editingStore && !storeId)) fetchDashboardData()
         else setStoreId(String(created.id))
         setPage(1)
       }} />

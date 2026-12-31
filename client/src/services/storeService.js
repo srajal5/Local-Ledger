@@ -61,3 +61,32 @@ export const createStore = async (store) => {
   if (!response.ok || !data.success) throw new Error(data.message || 'Failed to publish store')
   return data.store
 }
+
+export const updateStore = async (id, store) => {
+  const response = await fetch(`${API_BASE}/stores/${id}`, { method: 'PUT', headers: getHeaders(), body: JSON.stringify(store) })
+  const data = await response.json()
+  if (!response.ok || !data.success) throw new Error(data.message || 'Failed to update store')
+  return data.store
+}
+
+export const getStorePhotos = async (id) => {
+  const response = await fetch(`${API_BASE}/stores/${id}/photos`)
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.message || 'Could not load photos')
+  return data.photos
+}
+
+export const uploadStorePhoto = async (id, file) => {
+  const response = await fetch(`${API_BASE}/stores/${id}/photos`, {
+    method: 'POST', headers: { Authorization: `Bearer ${getToken()}`, 'Content-Type': file.type }, body: file,
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.message || 'Could not upload photo')
+  return data.photo
+}
+
+export const removeStorePhoto = async (id, photoId) => {
+  const response = await fetch(`${API_BASE}/stores/${id}/photos/${photoId}`, { method: 'DELETE', headers: getHeaders() })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.message || 'Could not remove photo')
+}

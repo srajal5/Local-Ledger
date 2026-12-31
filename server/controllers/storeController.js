@@ -90,6 +90,7 @@ export const getStores = async (req, res) => {
       SELECT 
         s.id,
         s.directory_key,
+        (SELECT MIN(p.id) FROM store_photos p WHERE p.store_id = s.id) AS cover_photo_id,
         s.name,
         s.email,
         s.address,
@@ -148,6 +149,7 @@ export const getStoreById = async (req, res) => {
       SELECT 
         s.id,
         s.directory_key,
+        (SELECT MIN(p.id) FROM store_photos p WHERE p.store_id = s.id) AS cover_photo_id,
         s.name,
         s.email,
         s.address,
@@ -419,15 +421,17 @@ export const updateStore = async (req, res) => {
 
     queryParams.push(storeId)
 
-    await pool.query(
-      `UPDATE stores SET ${updateFields.join(', ')} WHERE id = ?`,
-      queryParams
+    const [saved] = await pool.query(
+      `UPDATE stores SET ${updateFields.join(', ')} WHERE id = ? AND (? = 1 OR owner_id = ?)`,
+      [...queryParams, isAdmin ? 1 : 0, req.user.id]
     )
+    if (!saved.affectedRows) return res.status(403).json({ success: false, message: 'Store access changed. Please refresh.' })
 
     const getUpdatedQuery = `
       SELECT 
         s.id,
         s.directory_key,
+        (SELECT MIN(p.id) FROM store_photos p WHERE p.store_id = s.id) AS cover_photo_id,
         s.name,
         s.email,
         s.address,
@@ -455,6 +459,7 @@ export const updateStore = async (req, res) => {
       store: updatedStores[0],
     })
   } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') return res.status(409).json({ success: false, message: 'Store email address is already in use.' })
     console.error('Update store error:', error)
     res.status(500).json({
       success: false,

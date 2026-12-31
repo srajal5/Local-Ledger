@@ -2,6 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
 import pool from './config/db.js'
+import { getPhoto } from './controllers/storePhotoController.js'
 import authRoutes from './routes/authRoutes.js'
 import userRoutes from './routes/userRoutes.js'
 import storeRoutes from './routes/storeRoutes.js'
@@ -57,6 +58,7 @@ app.use(express.json())
 app.use('/api/auth', authRoutes)
 app.use('/api/users', userRoutes)
 app.use('/api/stores', storeRoutes)
+app.get('/api/store-photos/:id', getPhoto)
 app.use('/api/ratings', ratingRoutes)
 app.use('/api/admin', adminRoutes)
 app.use('/api/owner', ownerRoutes)
@@ -65,6 +67,7 @@ app.use('/api/owner', ownerRoutes)
 app.get('/api/directory', async (req, res) => {
   const [stores] = await pool.query(`
     SELECT s.id, s.directory_key, s.name, s.address, s.created_at,
+           (SELECT MIN(p.id) FROM store_photos p WHERE p.store_id = s.id) AS cover_photo_id,
            (s.directory_key IS NULL AND s.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)) AS is_new,
            ROUND(AVG(r.rating), 1) AS average_rating, COUNT(r.id) AS total_ratings
     FROM stores s LEFT JOIN ratings r ON r.store_id = s.id
@@ -146,7 +149,7 @@ app.use((err, req, res, next) => {
   console.error('Unhandled Server Error:', err)
   res.status(err.status || 500).json({
     success: false,
-    message: process.env.NODE_ENV === 'production' ? 'Internal server error' : (err.message || 'Internal server error'),
+    message: err.status === 413 ? 'Photo must be 3 MB or smaller.' : process.env.NODE_ENV === 'production' ? 'Internal server error' : (err.message || 'Internal server error'),
   })
 })
 

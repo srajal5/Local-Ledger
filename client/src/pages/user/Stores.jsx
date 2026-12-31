@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { getStores, getStoreById } from '../../services/storeService'
 import { submitRating } from '../../services/ratingService'
+import StorePhotoGallery from '../../components/StorePhotoGallery'
 import NewStoreBadge from '../../components/NewStoreBadge'
 import StorePhoto, { storeDetails } from '../../components/StorePhoto'
 import PortalBanner from '../../components/PortalBanner'
@@ -318,6 +319,7 @@ export const UserStores = ({ initialStore, onInitialStoreOpened }) => {
         onClose={() => !submitting && setSelectedStore(null)}
         title={selectedStore ? `Rate ${selectedStore.name}` : 'Rate Store'}
       >
+        {selectedStore && <StorePhotoGallery store={selectedStore} />}
         {submitError && <Alert type="error" message={submitError} onClose={() => setSubmitError('')} />}
         {submitSuccess && <Alert type="success" message={submitSuccess} />}
 

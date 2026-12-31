@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import Brand from '../components/Brand'
 import NewStoreBadge from '../components/NewStoreBadge'
 import Modal from '../components/Modal'
+import StorePhotoGallery from '../components/StorePhotoGallery'
 import StoreComparison, { localScore } from '../components/StoreComparison'
 import StorePhoto, { catalog } from '../components/StorePhoto'
 
@@ -140,7 +141,7 @@ export default function Landing({ onNavigate, directoryVisit }) {
         <p className="directory-count" aria-live="polite">{visible.length} {visible.length === 1 ? 'place' : 'places'}{query.trim() && ` matching “${query.trim()}”`}</p>
         {visible.length === 0 ? <div className="directory-empty"><p>No places match your search.</p><button className="ledger-link" onClick={() => { setArea('All areas'); setCategory('All categories'); setMinScore(''); setQuery('') }}>Clear filters</button></div> :
           <div className="directory-grid">{visible.map(store => <article className="place-card" key={store.key}>
-            {store.image ? <button className="place-photo" onClick={() => setSelectedKey(store.key)} aria-label={`View ${store.name}`}><StorePhoto store={store} /></button> :
+            {(store.cover_photo_id || store.image) ? <button className="place-photo" onClick={() => setSelectedKey(store.key)} aria-label={`View ${store.name}`}><StorePhoto store={store} /></button> :
               <div className="address-card"><span>{store.area} · Pune</span><strong>{store.landmark}</strong>{store.photoUrl && <a href={store.photoUrl} target="_blank" rel="noreferrer" aria-label={`See photos of ${store.name}`}>Branch photos ↗</a>}</div>}
             <div className="place-body">
               <p className="place-meta">{store.category} · {store.area}</p>
@@ -159,7 +160,7 @@ export default function Landing({ onNavigate, directoryVisit }) {
     </div>
     <Modal isOpen={!!selected} onClose={() => setSelectedKey(null)} title={selected?.name}>
       {selected && <div className="store-detail">
-        <StorePhoto store={selected} />
+        <StorePhotoGallery store={selected} />
         {(selected.photoUrl || selected.website) && <a className="photo-credit" href={selected.photoUrl || selected.website} target="_blank" rel="noreferrer">{selected.photoCredit ? `Photo by ${selected.photoCredit}` : 'Open branch photo gallery'} ↗</a>}
         <p>{selected.address}</p>
         <p><strong>Local Ledger rating</strong><br />{localScore(selected, lookupFailed)}</p>
