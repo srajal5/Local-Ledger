@@ -99,7 +99,7 @@ export const Register = ({ onSwitchToLogin, onSuccess }) => {
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <Input
-          label="Full Name (2–60 characters)"
+          label="Your name"
           id="register-name"
           name="name"
           type="text"

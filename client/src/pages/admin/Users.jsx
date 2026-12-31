@@ -379,7 +379,7 @@ export const Users = () => {
         <form onSubmit={handleCreateUser} className="space-y-3.5 pt-1">
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Full Name <span className="text-slate-400 font-normal">(2–60 characters)</span> *
+              Full Name <span className="text-slate-400 font-normal">({formData.role === 'STORE_OWNER' ? '20–60' : '1–60'} characters)</span> *
             </label>
             <input
               type="text"
@@ -387,7 +387,7 @@ export const Users = () => {
               autoComplete="name"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="e.g. Jonathan Alexander Smith"
+              placeholder="e.g. Srajal"
               required
               minLength={formData.role === 'STORE_OWNER' ? 20 : 1}
               maxLength={60}

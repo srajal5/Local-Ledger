@@ -34,7 +34,7 @@ export default function SiteFooter({ onExplore, onArea, onAccount, accountLabel 
     </div>
     <Modal isOpen={guide !== null} onClose={() => setGuide(null)} title={guide === 'roles' ? 'Account roles' : 'About ratings'}>
       {guide === 'roles' ? <div className="footer-guide">
-        <p>Everyone uses the same sign-in form. Your account opens its own workspace.</p>
+        <p>Choose your assigned role in the sign-in form, then enter your email and password. Your account opens its own workspace.</p>
         <dl><dt>Customer</dt><dd>Choose “Join Local Ledger” to register. Open Explore Stores to rate a shop or change a previous rating.</dd>
           <dt>Store owner</dt><dd>Ask a platform administrator to create a Store Owner account and assign your branch. Sign in to see the customers and ratings for that store.</dd>
           <dt>Administrator</dt><dd>Sign in with an administrator account. Under Users, choose Add User to create a customer, store owner or another administrator.</dd></dl>
